@@ -270,6 +270,22 @@ select{font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid va
 .drw{display:flex;flex-direction:column}
 .drw b{color:#2C4034;font-size:14px;border-bottom:1px dotted #C2A176;cursor:pointer;align-self:flex-start}
 .drs{font-size:11.5px;color:#8A6A44;text-align:right;line-height:1.5;max-width:56%}
+
+.wkgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
+.wkbtn{border:1px solid #E6DBC8;background:#fff;border-radius:9px;padding:5px 0;font-size:12px;font-weight:700;color:#2C4034;line-height:1.1}
+.wkbtn i{display:block;font-style:normal;font-size:8.5px;color:#9A8F7A;font-weight:500;margin-top:1px}
+.wkbtn.done{background:#E8F0EA;border-color:#BFD4C6;color:#3E7C59}
+.wkbtn.now{border-color:#C2A176}
+.wkbtn.cur{background:#B4633C;border-color:#B4633C;color:#fff}
+.wkbtn.cur i{color:#F7E7DD}
+.wkhead{margin-top:14px;padding-top:12px;border-top:1px solid #EFE7D7}
+.wkhead b{font-size:14px;color:#2C4034}
+.wkday{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-bottom:4px;border-bottom:1px solid #EFE7D7}
+.wkday b{font-size:11.5px;color:#B4633C}
+.wrow{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #F2EBDC;cursor:pointer;align-items:baseline}
+.wdot{font-size:11px;flex:0 0 12px}
+.wdot.wt0{color:#C9BFA9}.wdot.wt1{color:#C2A176}.wdot.wt2{color:#3E7C59}
+.wen{font-size:12.5px;color:#2C4034;line-height:1.45}
 </style>
 </head>
 <body>
@@ -2228,6 +2244,15 @@ function renderToday() {
       phonEntry() + gramEntry() + phonicsEntry() + '</div>';
   }
 
+  (function () {
+    const cw = curWeek(), ws = weekStats(S, cw);
+    h += '<div class="card"><h2 class="t">每周复盘</h2>' +
+      '<div class="muted" style="margin-bottom:8px">第 ' + cw + ' 周 · ' + WEEK_THEME[cw - 1] + '：已学 ' + ws.learned + '/' + ws.total + ' 句，已掌握 ' + ws.mastered + ' 句。</div>' +
+      '<div class="row"><button class="btn ghost" style="flex:1" data-w="' + cw + '" onclick="startWeekReview(+this.getAttribute(&#39;data-w&#39;))">复盘本周</button>' +
+      '<button class="btn ghost" style="flex:1" data-w="' + cw + '" onclick="dictWeek(+this.getAttribute(&#39;data-w&#39;))">默写本周</button>' +
+      '<button class="btn ghost" style="flex:1" onclick="go(&#39;weekly&#39;)">全部周次</button></div></div>';
+  })();
+
   h += '<div class="card"><h2 class="t">打卡</h2>' +
     '<div class="muted" style="margin-bottom:10px">完成任意一项即可打卡，连续天数会记录在统计里。</div>' +
     '<button class="btn block ' + (p.check ? "gray" : "terra") + '" onclick="doCheck()">' + (p.check ? "今天已打卡 ✓（点此取消）" : "打 卡") + '</button></div>';
@@ -2254,7 +2279,7 @@ function startLearn(mode) {
   dueList(S).forEach(function (it) { qs.push({ it: it, isNew: false }); });
   qs = qs.filter(function (x, i, a) { return a.findIndex(function (y) { return y.it.id === x.it.id; }) === i; });
   if (!qs.length) { toast("今天的句子都学完了"); return; }
-  queue = qs; qi = 0; finishInfo = null; view = "learn"; render();
+  queue = qs; qi = 0; finishInfo = null; queueWeek = 0; view = "learn"; render();
 }
 
 function renderLearn() {
@@ -2262,10 +2287,12 @@ function renderLearn() {
   if (qi >= queue.length) {
     const fi = finishInfo || { day: curDay(S), nNew: 0, nRev: 0 };
     return '<div class="card center"><div style="font-size:34px;margin:6px 0 4px">🎯</div>' +
-      '<div style="font-size:16px;font-weight:700;margin-bottom:6px">这一轮走完了</div>' +
+      '<div style="font-size:16px;font-weight:700;margin-bottom:6px">' + (fi.week ? "第 " + fi.week + " 周复盘完成" : "这一轮走完了") + '</div>' +
       '<div class="muted" style="margin-bottom:16px">本轮：新学 ' + fi.nNew + ' 句，复习 ' + fi.nRev + ' 句。<br>现在去默写——写不出来的，才是没记住的。</div>' +
       '<button class="btn block terra" onclick="startDict(\'mix\')">去默写</button>' +
-      '<div style="height:8px"></div><button class="btn block" onclick="goNextDay()">进入第 ' + Math.min(DAY_COUNT, curDay(S) + 1) + ' 天</button>' +
+      (fi.week
+        ? '<div style="height:8px"></div><button class="btn block" data-w="' + fi.week + '" onclick="dictWeek(+this.getAttribute(&#39;data-w&#39;))">默写这一周的 30 句</button>'
+        : '<div style="height:8px"></div><button class="btn block" onclick="goNextDay()">进入第 ' + Math.min(DAY_COUNT, curDay(S) + 1) + ' 天</button>') +
       '<div style="height:8px"></div><button class="btn block ghost" onclick="queue=[];go(\'today\')">回今日</button></div>';
   }
   const cur = queue[qi].it, st = stOf(S, cur.id), img = IMG[cur.id];
@@ -2313,7 +2340,7 @@ function judge(kind) {
   if (qi >= queue.length) {
     let nn = 0;
     queue.forEach(function (x) { if (x.isNew) nn++; });
-    finishInfo = { day: dayBefore, nNew: nn, nRev: queue.length - nn };
+    finishInfo = { day: dayBefore, nNew: nn, nRev: queue.length - nn, week: queueWeek || 0 };
   }
   save(); render();
   if (qi < queue.length && queue[qi].isNew) speak(queue[qi].it.en);
@@ -2973,6 +3000,7 @@ function renderMe() {
     '<div class="todo" onclick="go(\'lib\')"><div class="ico">📚</div><div class="txt"><b>句库</b><small>480 句全部可搜、可按周筛、可朗读</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'stats\')"><div class="ico">📈</div><div class="txt"><b>统计与记忆曲线</b><small>掌握度、连续天数、明天要复习多少</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'talk\')"><div class="ico">🎙</div><div class="txt"><b>商务对话实战</b><small>面对面对话，语音输入，说完给评分和纠错</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'weekly\')"><div class="ico">🔁</div><div class="txt"><b>每周复盘</b><small>按周把 30 句整体过一遍，再整周默写</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'schedule\')"><div class="ico">▦</div><div class="txt"><b>全部课程总览</b><small>96 天 / 480 句全景，预习或补课</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'phonics\')"><div class="ico">🔤</div><div class="txt"><b>自然拼读法</b><small>字母音 / magic e / 组合音 / 音节拼合</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'phon\')"><div class="ico">🔤</div><div class="txt"><b>48 个音标与拼读</b><small>20 元音 + 28 辅音，发音要领 / 例词 / 字母组合</small></div><span class="tiny">›</span></div>' +
@@ -3053,12 +3081,13 @@ function render() {
   else if (view === "phon") html = renderPhon();
   else if (view === "gram") html = renderGram();
   else if (view === "phonics") html = renderPhonics();
+  else if (view === "weekly") html = renderWeekly();
   else if (view === "talk") html = renderTalk();
   else html = renderMe();
   $("#view").innerHTML = html;
 
   const map = { today: "today", learn: "today", dict: "dict", wrong: "wrong",
-                schedule: "schedule", lib: "me", stats: "me", method: "me", phon: "me", gram: "me", phonics: "me", talk: "talk", me: "me" };
+                schedule: "schedule", lib: "me", stats: "me", method: "me", phon: "me", gram: "me", phonics: "me", weekly: "me", talk: "talk", me: "me" };
   const active = map[view] || "today";
   document.querySelectorAll("#tabbar button").forEach(function (b) {
     b.classList.toggle("on", b.getAttribute("data-tab") === active);
@@ -3677,6 +3706,100 @@ function phonicsEntry() {
     '<div class="ico">🔤</div><div class="txt"><b>自然拼读法</b>' +
     '<small>字母音 / magic e / 组合音 / 音节拼合，见到生词能读</small></div>' +
     '<span class="tiny">›</span></div>';
+}
+
+/* ================= 每周复盘 ================= */
+var wkSel = 0;          /* 0 = 跟随当前周 */
+var queueWeek = 0;      /* 非 0 表示当前学习队列来自某一周复盘 */
+
+function weekOfDay(n) { return Math.ceil(n / 6); }
+function weekItems(w) {
+  const out = [];
+  DATA.forEach(function (it) { if (it.d > 0 && weekOfDay(it.d) === w) out.push(it); });
+  return out;
+}
+function weekStats(S, w) {
+  let learned = 0, mastered = 0;
+  weekItems(w).forEach(function (it) {
+    const st = S.items[it.id];
+    if (st && st.box > 0) learned++;
+    if (st && st.box >= 4) mastered++;
+  });
+  return { total: weekItems(w).length, learned: learned, mastered: mastered };
+}
+function curWeek() { return weekOfDay(curDay(S)); }
+
+function startWeekReview(w) {
+  const items = weekItems(w);
+  if (!items.length) { toast("这一周还没有内容"); return; }
+  queue = items.map(function (it) {
+    const st = S.items[it.id];
+    return { it: it, isNew: !(st && st.box > 0), box: st ? st.box : 0 };
+  });
+  queue.sort(function (a, b) { return a.box - b.box; });
+  qi = 0; finishInfo = null; queueWeek = w;
+  view = "learn"; render(); window.scrollTo(0, 0);
+}
+
+function dictWeek(w) {
+  const items = weekItems(w);
+  if (!items.length) { toast("这一周还没有内容"); return; }
+  dq = items.slice().sort(function (a, b) {
+    const sa = S.items[a.id] ? S.items[a.id].box : 0;
+    const sb = S.items[b.id] ? S.items[b.id].box : 0;
+    return sa - sb;
+  });
+  di = 0; dState = null; dHint = 0; queueWeek = 0;
+  view = "dict"; render(); window.scrollTo(0, 0);
+}
+
+function renderWeekly() {
+  const w = wkSel || curWeek();
+  const st = weekStats(S, w);
+  const cw = curWeek();
+
+  let h = '<div class="card"><h2 class="t">每周复盘</h2>' +
+    '<div class="muted">一周 6 天、30 句。先把这一周的 30 句整体过一遍，再整周默写——单句会了不算会，连起来能说才算。</div>';
+
+  // 周选择
+  h += '<div class="wkgrid">';
+  for (let i = 1; i <= 16; i++) {
+    const s2 = weekStats(S, i);
+    const cls = i === w ? "cur" : (s2.learned >= s2.total * 0.8 ? "done" : (i === cw ? "now" : ""));
+    h += '<button class="wkbtn ' + cls + '" data-w="' + i + '" onclick="wkSel=+this.getAttribute(&#39;data-w&#39;);render()">' +
+      i + '<i>' + s2.learned + '/' + s2.total + '</i></button>';
+  }
+  h += '</div>';
+
+  h += '<div class="wkhead"><div><b>第 ' + w + ' 周 · ' + WEEK_THEME[w - 1] + '</b>' +
+    '<div class="tiny">已学 ' + st.learned + '/' + st.total + ' 句 · 已掌握 ' + st.mastered + ' 句' +
+    (w === cw ? ' · 当前周' : '') + '</div></div></div>';
+
+  h += '<div class="row" style="margin-top:10px">' +
+    '<button class="btn terra" style="flex:1" data-w="' + w + '" onclick="startWeekReview(+this.getAttribute(&#39;data-w&#39;))">复盘这 ' + st.total + ' 句</button>' +
+    '<button class="btn" style="flex:1" data-w="' + w + '" onclick="dictWeek(+this.getAttribute(&#39;data-w&#39;))">默写这一周</button>' +
+    '</div>';
+
+  // 按天列出
+  const d0 = (w - 1) * 6 + 1;
+  for (let d = d0; d < d0 + 6 && d <= DAY_COUNT; d++) {
+    const items = dayItems(d);
+    if (!items.length) continue;
+    let done = 0;
+    items.forEach(function (it) { const s3 = S.items[it.id]; if (s3 && s3.box > 0) done++; });
+    h += '<div class="wkday"><b>第 ' + d + ' 天 · ' + DAY_TITLE[d - 1] + '</b><span class="tiny">' + done + '/' + items.length + '</span></div>';
+    items.forEach(function (it) {
+      const s4 = S.items[it.id] || {};
+      const dot = !s4.box ? "○" : (s4.box >= 4 ? "●" : "◐");
+      const cls = !s4.box ? "wt0" : (s4.box >= 4 ? "wt2" : "wt1");
+      h += '<div class="wrow" data-id="' + it.id + '" onclick="openItem(this.getAttribute(&#39;data-id&#39;))">' +
+        '<span class="wdot ' + cls + '">' + dot + '</span>' +
+        '<span class="wen">' + esc(it.en) + '</span></div>';
+    });
+  }
+
+  h += '<div class="tiny" style="margin-top:12px">○ 没学　◐ 复习中（1–3 格）　● 已掌握（4 格以上）</div>';
+  return h + '</div>';
 }
 
 </script>
