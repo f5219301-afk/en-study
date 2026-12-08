@@ -2977,38 +2977,42 @@ function tkAsrStatus() {
 async function tkAsrLoad() {
   if (tkPipe) return tkPipe;
   tkAsrMsg = "正在加载识别引擎…"; tkAsrErr = ""; render();
+  const hosts = ["https://huggingface.co", "https://hf-mirror.com"];
   let lastErr = null;
-  for (let i = 0; i < ASR_CDN.length; i++) {
-    try {
-      const mod = await import(ASR_CDN[i]);
-      mod.env.allowLocalModels = false;
-      mod.env.remoteHost = "https://hf-mirror.com";
-      if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) {
-        mod.env.backends.onnx.wasm.numThreads = 1;
-      }
-      tkPipe = await mod.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", {
-        quantized: true,
-        progress_callback: function (p) {
-          if (p && p.status === "progress" && p.progress != null) {
-            tkAsrMsg = "下载模型 " + Math.round(p.progress) + "%" + (p.file ? "（" + p.file + "）" : "");
-          } else if (p && p.status === "done") {
-            tkAsrMsg = "模型已下载，正在初始化…";
-          } else if (p && p.status === "ready") {
-            tkAsrMsg = "";
+  for (let c = 0; c < ASR_CDN.length && !tkPipe; c++) {
+    let mod = null;
+    try { mod = await import(ASR_CDN[c]); } catch (e) { lastErr = e; continue; }
+    mod.env.allowLocalModels = false;
+    if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) {
+      mod.env.backends.onnx.wasm.numThreads = 1;
+    }
+    for (let h = 0; h < hosts.length && !tkPipe; h++) {
+      try {
+        mod.env.remoteHost = hosts[h];
+        tkAsrMsg = "正在下载模型（源：" + hosts[h].replace("https://", "") + "）…"; render();
+        tkPipe = await mod.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", {
+          quantized: true,
+          progress_callback: function (p) {
+            if (p && p.status === "progress" && p.progress != null) {
+              tkAsrMsg = "下载模型 " + Math.round(p.progress) + "%（" + hosts[h].replace("https://", "") + "）";
+              render();
+            }
           }
-          if (!tkAsrBusy) render();
-        }
-      });
-      tkAsrMsg = ""; tkAsrErr = "";
-      return tkPipe;
-    } catch (e) {
-      lastErr = e;
-      tkPipe = null;
+        });
+      } catch (e) {
+        lastErr = e;
+        tkPipe = null;
+      }
     }
   }
-  tkAsrMsg = "";
-  tkAsrErr = "识别引擎加载失败：" + ((lastErr && lastErr.message) || "网络不可达") + "。可换网络重试，或先用键盘上的语音键。";
-  throw lastErr || new Error("load failed");
+  if (!tkPipe) {
+    tkAsrMsg = "";
+    tkAsrErr = "识别引擎加载失败：" + ((lastErr && lastErr.message) || "网络不可达") +
+      "。已试过 huggingface.co 与 hf-mirror.com，都不通。可换网络重试，或先用键盘语音键。";
+    throw lastErr || new Error("load failed");
+  }
+  tkAsrMsg = ""; tkAsrErr = "";
+  return tkPipe;
 }
 
 /* 音频 → 16k 单声道 Float32 */
