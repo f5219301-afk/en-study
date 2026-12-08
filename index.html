@@ -3208,8 +3208,9 @@ function renderGram() {
   h += '<div class="sub2">例句（点 🔊 听，点句子看详情）</div>' +
     '<div class="list">' + m.ex.map(gramExRow).join("") + '</div>';
 
+  const errList = m.err || m.errs || [];
   h += '<div class="sub2">三个最常见的错</div>' +
-    m.err.map(function (e) { return '<div class="gerr">' + esc(e) + '</div>'; }).join("");
+    errList.map(function (e) { return '<div class="gerr">' + esc(e) + '</div>'; }).join("");
 
   h += '<div style="margin-top:14px"><button class="btn block terra" data-k="' + m.key +
     '" onclick="dictGroup(this.getAttribute(&#39;data-k&#39;))">默写这 ' + m.ex.length + ' 句</button></div>';
@@ -3235,8 +3236,8 @@ function dictGroup(key) {
 /* 今日页入口 */
 function gramEntry() {
   return '<div class="todo" data-v="gram" onclick="go(this.getAttribute(&#39;data-v&#39;))">' +
-    '<div class="ico">📐</div><div class="txt"><b>基础语法 5 讲</b>' +
-    '<small>人称代词 / 疑问代词 / 问句 / 单复数 / 句子结构</small></div>' +
+    '<div class="ico">📐</div><div class="txt"><b>语法与时态 14 讲</b>' +
+    '<small>8 讲语法 + 6 讲时态，讲到能照着造句</small></div>' +
     '<span class="tiny">›</span></div>';
 }
 
