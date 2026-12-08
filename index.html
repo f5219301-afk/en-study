@@ -2760,7 +2760,7 @@ function tkSupport() {
 function tkStatusText() {
   const s = tkSupport();
   if (s === "none") return "当前浏览器不支持语音识别，用下面的输入框作答（评分和纠错一样有效）";
-  if (s === "maybe") return "麦克风可直接录音回放；自动转文字取决于浏览器语音服务，国内常被限制";
+  if (s === "maybe") return "麦克风在页面内直接录音，并用本地模型转成文字（首次下载约 40MB，之后可离线）";
   return "点击麦克风开始说话，说完点「说完了」";
 }
 
@@ -2895,14 +2895,17 @@ function renderTalk() {
   h += '<div class="tk-in">' +
     '<textarea id="tkIn" rows="3" placeholder="点麦克风说英语，或在这里输入…" oninput="tkDraft=this.value">' + esc(tkDraft) + '</textarea>' +
     '<div class="row" style="margin-top:8px">' +
-    '<button class="btn mic ' + (tkListening ? "on" : "") + '" onclick="talkListen()">' + (tkListening ? "● 正在听…（点此停止）" : "🎙 按住说") + '</button>' +
-    '<button class="btn ghost" onclick="tkRecord()">' + (tkRecording ? "■ 停止录音" : "🎙 录音") + '</button>' +
-    '<button class="btn ghost" onclick="talkHintShow()">给点提示</button>' +
+    '<button class="btn mic ' + (tkAsrBusy ? "on" : "") + '" onclick="tkSay()">' +
+      (tkAsrBusy ? "● 正在录/识别…" : "🎙 说英语") + '</button>' +
+    '<button class="btn ghost" onclick="talkHintShow()">提示</button>' +
     '<button class="btn terra" style="flex:1" onclick="talkSubmit()">说完了</button>' +
-    '</div></div>';
+    '</div>' +
+    '<div class="tiny" style="margin-top:7px;line-height:1.6">' + esc(tkAsrStatus()) +
+      ' · <span style="color:#B4633C;text-decoration:underline" onclick="tkPickAudio()">上传录音识别</span></div></div>';
 
   if (tkErr) h += '<div class="banner danger" style="margin-top:10px"><span>!</span><div>' + esc(tkErr) + '</div></div>';
   if (tkRecErr) h += '<div class="banner danger" style="margin-top:10px"><span>!</span><div>' + esc(tkRecErr) + '<div class="tiny" style="margin-top:4px;opacity:.8">' + micDiagText() + '</div></div></div>';
+  if (tkAsrErr) h += '<div class="banner danger" style="margin-top:10px"><span>!</span><div>' + esc(tkAsrErr) + '</div></div>';
   if (tkAudioUrl) {
     h += '<div class="recbox"><b>你刚才说的（只存在本机，不会上传）</b>' +
       '<audio controls src="' + tkAudioUrl + '" style="width:100%;margin-top:6px"></audio>' +
@@ -2954,6 +2957,167 @@ function renderTalkResult() {
     '<button class="btn terra" style="flex:1" onclick="talkStart()">再来一遍</button></div>';
   return h + '</div>';
 }
+
+/* ================= 离线语音识别（Whisper · 浏览器内运行） ================= */
+var tkPipe = null, tkAsrBusy = false, tkAsrMsg = "", tkAsrErr = "", tkSayRec = null, tkSayChunks = [];
+
+const ASR_CDN = [
+  "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2",
+  "https://fastly.jsdelivr.net/npm/@xenova/transformers@2.17.2",
+  "https://unpkg.com/@xenova/transformers@2.17.2"
+];
+
+function tkAsrStatus() {
+  if (tkAsrErr) return tkAsrErr;
+  if (tkAsrMsg) return tkAsrMsg;
+  if (tkPipe) return "识别引擎已就绪（离线可用）";
+  return "首次说话会下载识别模型，约 40MB，只下一次";
+}
+
+async function tkAsrLoad() {
+  if (tkPipe) return tkPipe;
+  tkAsrMsg = "正在加载识别引擎…"; tkAsrErr = ""; render();
+  let lastErr = null;
+  for (let i = 0; i < ASR_CDN.length; i++) {
+    try {
+      const mod = await import(ASR_CDN[i]);
+      mod.env.allowLocalModels = false;
+      mod.env.remoteHost = "https://hf-mirror.com";
+      if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) {
+        mod.env.backends.onnx.wasm.numThreads = 1;
+      }
+      tkPipe = await mod.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", {
+        quantized: true,
+        progress_callback: function (p) {
+          if (p && p.status === "progress" && p.progress != null) {
+            tkAsrMsg = "下载模型 " + Math.round(p.progress) + "%" + (p.file ? "（" + p.file + "）" : "");
+          } else if (p && p.status === "done") {
+            tkAsrMsg = "模型已下载，正在初始化…";
+          } else if (p && p.status === "ready") {
+            tkAsrMsg = "";
+          }
+          if (!tkAsrBusy) render();
+        }
+      });
+      tkAsrMsg = ""; tkAsrErr = "";
+      return tkPipe;
+    } catch (e) {
+      lastErr = e;
+      tkPipe = null;
+    }
+  }
+  tkAsrMsg = "";
+  tkAsrErr = "识别引擎加载失败：" + ((lastErr && lastErr.message) || "网络不可达") + "。可换网络重试，或先用键盘上的语音键。";
+  throw lastErr || new Error("load failed");
+}
+
+/* 音频 → 16k 单声道 Float32 */
+async function tkBlobTo16k(blob) {
+  const buf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC();
+  const audio = await ac.decodeAudioData(buf);
+  const ch = audio.getChannelData(0);
+  const ratio = audio.sampleRate / 16000;
+  const len = Math.floor(ch.length / ratio);
+  const out = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const pos = i * ratio, i0 = Math.floor(pos), i1 = Math.min(i0 + 1, ch.length - 1), f = pos - i0;
+    out[i] = ch[i0] * (1 - f) + ch[i1] * f;
+  }
+  try { ac.close(); } catch (e) { }
+  return out;
+}
+
+async function tkTranscribe(blob) {
+  const pipe = await tkAsrLoad();
+  tkAsrMsg = "正在识别…"; render();
+  const audio = await tkBlobTo16k(blob);
+  const res = await pipe(audio, { language: "en", task: "transcribe", chunk_length_s: 30 });
+  tkAsrMsg = "";
+  const text = (res && res.text ? res.text : "").trim();
+  if (!text) throw new Error("没听清（识别结果为空），再说一遍试试");
+  return text;
+}
+
+/* 主流程：录音 → 自动转文字 */
+function tkSay() {
+  if (tkSayRec && tkSayRec.state === "recording") { tkSayRec.stop(); return; }
+  if (tkAsrBusy) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    tkAsrErr = "浏览器不给麦克风接口" + (window.isSecureContext ? "" : "（当前不是 HTTPS）");
+    render(); return;
+  }
+  tkAsrErr = ""; tkSayChunks = [];
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    let mr;
+    try { mr = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); tkAsrErr = "不支持录音编码：" + e.name; render(); return; }
+    tkSayRec = mr;
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) tkSayChunks.push(e.data); };
+    mr.onstop = async function () {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      const type = (tkSayChunks[0] && tkSayChunks[0].type) || "audio/webm";
+      const blob = new Blob(tkSayChunks, { type: type });
+      if (tkAudioUrl) { try { URL.revokeObjectURL(tkAudioUrl); } catch (e) { } }
+      tkAudioUrl = URL.createObjectURL(blob);
+      tkAsrBusy = true; render();
+      try {
+        const text = await tkTranscribe(blob);
+        tkDraft = text;
+        const box = document.getElementById("tkIn");
+        if (box) box.value = text;
+        tkAsrMsg = "识别完成，可直接改；确认后点「说完了」";
+      } catch (e) {
+        tkAsrErr = (e && e.message) || "识别失败";
+      }
+      tkAsrBusy = false; render();
+    };
+    mr.start();
+    tkAsrBusy = true; tkAsrMsg = "正在听…说完点「停」"; render();
+  }).catch(function (e) {
+    tkAsrBusy = false;
+    const n = (e && e.name) || "Error";
+    if (n === "NotAllowedError") tkAsrErr = "麦克风权限被拒绝。点地址栏的锁 → 麦克风「允许」→ 刷新。";
+    else if (n === "NotFoundError") tkAsrErr = "没找到麦克风设备。检查耳机/蓝牙是否连上。";
+    else if (n === "NotReadableError") tkAsrErr = "麦克风被其他程序占用，关掉微信/录音机再试。";
+    else tkAsrErr = "录音失败：" + n;
+    render();
+  });
+}
+
+/* 上传音频文件识别（也用于自测） */
+function tkPickAudio() {
+  const inp = document.createElement("input");
+  inp.type = "file";
+  inp.accept = "audio/*";
+  inp.onchange = async function () {
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    tkAsrErr = ""; tkAsrBusy = true; render();
+    try {
+      const text = await tkTranscribe(f);
+      tkDraft = text;
+      const box = document.getElementById("tkIn");
+      if (box) box.value = text;
+      tkAsrMsg = "识别完成（来自文件）";
+    } catch (e) { tkAsrErr = (e && e.message) || "识别失败"; }
+    tkAsrBusy = false; render();
+  };
+  inp.click();
+}
+
+
+/* 自测入口：在控制台调用 tkSelfTest("test.wav")，结果写入 body[data-selftest] */
+window.tkSelfTest = function (url) {
+  document.body.setAttribute("data-selftest", "PENDING");
+  return fetch(url).then(function (r) { return r.blob(); })
+    .then(function (b) { return tkTranscribe(b); })
+    .then(function (t) { document.body.setAttribute("data-selftest", t); return t; })
+    .catch(function (e) {
+      document.body.setAttribute("data-selftest", "ERR:" + ((e && e.message) || e));
+      throw e;
+    });
+};
 
 </script>
 </body>
