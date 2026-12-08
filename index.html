@@ -860,7 +860,7 @@ const PHON = [
 {g:"元",s:"/e/",n:"短哎音",tip:"口半开，舌前部稍抬起，下巴略降，短促。",near:"“诶”",w:[["bed","/bed/","床"],["ten","/ten/","十"],["red","/red/","红色"]]},
 {g:"元",s:"/æ/",n:"大嘴哎",tip:"嘴张到最大（能塞进两根手指），下巴明显放下，舌位低。",near:"“哎”但嘴张大",w:[["bag","/bæɡ/","包"],["cat","/kæt/","猫"],["hand","/hænd/","手"]]},
 {g:"元",s:"/ɑː/",n:"长啊音",tip:"嘴张大，舌后缩压低，喉咙打开，拖长。",near:"“啊”拖长",w:[["car","/kɑːr/","汽车"],["far","/fɑːr/","远"],["park","/pɑːrk/","公园"]]},
-{g:"元",s:"/ɒ/",n:"短喔（英）",tip:"双唇收圆，舌后缩，短促。美式多读成 /ɑː/。",near:"短“喔”",w:[["hot","/hɒt/","热"],["box","/bɒks/","盒子"],["shop","/ʃɒp/","商店"]]},
+{g:"元",s:"/ɒ/ → /ɑː/",n:"美式啊音",tip:"美式没有 /ɒ/，一律读成 /ɑː/：嘴张大、舌后缩、喉咙打开，和 car 里的元音是同一个音。看到词典标 /ɒ/ 就当 /ɑː/ 读。",near:"“啊”短促",w:[["hot","/hɑːt/","热"],["box","/bɑːks/","盒子"],["shop","/ʃɑːp/","商店"]]},
 {g:"元",s:"/ɔː/",n:"长喔",tip:"双唇收圆并向前突出，拖长。",near:"“喔”拖长",w:[["door","/dɔːr/","门"],["four","/fɔːr/","四"],["talk","/tɔːk/","说话"]]},
 {g:"元",s:"/ʊ/",n:"短乌",tip:"双唇略圆但别用力，短促，舌后部稍抬。",near:"短“乌”",w:[["book","/bʊk/","书"],["good","/ɡʊd/","好"],["put","/pʊt/","放"]]},
 {g:"元",s:"/uː/",n:"长乌",tip:"双唇收圆前突成小孔，舌后抬高，拖长。",near:"“乌”拖长",w:[["too","/tuː/","也"],["food","/fuːd/","食物"],["blue","/bluː/","蓝色"]]},
@@ -872,10 +872,10 @@ const PHON = [
 {g:"元",s:"/aɪ/",n:"啊→衣",tip:"嘴先张大再收小，从 /a/ 滑到 /ɪ/。",near:"“爱”",w:[["my","/maɪ/","我的"],["five","/faɪv/","五"],["time","/taɪm/","时间"]]},
 {g:"元",s:"/ɔɪ/",n:"喔→衣",tip:"双唇先圆再展开，从 /ɔ/ 滑到 /ɪ/。",near:"“哦衣”",w:[["boy","/bɔɪ/","男孩"],["coin","/kɔɪn/","硬币"],["join","/dʒɔɪn/","加入"]]},
 {g:"元",s:"/aʊ/",n:"啊→乌",tip:"嘴先张大再收圆，从 /a/ 滑到 /ʊ/。",near:"“傲”",w:[["now","/naʊ/","现在"],["out","/aʊt/","外面"],["house","/haʊs/","房子"]]},
-{g:"元",s:"/əʊ/",n:"鹅→乌（美 /oʊ/）",tip:"从 /ə/ 滑向 /ʊ/，双唇由松到圆。",near:"“欧”",w:[["go","/ɡoʊ/","去"],["home","/hoʊm/","家"],["open","/ˈoʊpən/","打开"]]},
-{g:"元",s:"/ɪə/",n:"衣→鹅",tip:"从 /ɪ/ 滑向 /ə/，前重后轻，美式常带卷舌。",near:"“衣呃”",w:[["here","/hɪr/","这里"],["near","/nɪr/","近"],["idea","/aɪˈdɪə/","主意"]]},
-{g:"元",s:"/eə/",n:"诶→鹅",tip:"从 /e/ 滑向 /ə/，下巴略降。",near:"“诶呃”",w:[["hair","/her/","头发"],["care","/ker/","关心"],["where","/wer/","哪里"]]},
-{g:"元",s:"/ʊə/",n:"乌→鹅",tip:"从 /ʊ/ 滑向 /ə/，先圆唇再放松。",near:"“乌呃”",w:[["sure","/ʃʊr/","确定"],["tour","/tʊr/","旅行"],["poor","/pʊr/","穷的"]]},
+{g:"元",s:"/oʊ/",n:"美式欧音",tip:"美式一律写 /oʊ/（英式写 /əʊ/）：先发 /o/ 再收向 /ʊ/，双唇由松到圆，是一个音不是两个。",near:"“欧”",w:[["go","/ɡoʊ/","去"],["home","/hoʊm/","家"],["open","/ˈoʊpən/","打开"]]},
+{g:"元",s:"/ɪr/",n:"美式 ɪ + 卷舌",tip:"美式把 /ɪə/ 读成带卷舌的 /ɪr/，r 一定要发出来（英式不卷舌）。发完 /ɪ/ 舌尖马上向后卷。",near:"“衣儿”",w:[["here","/hɪr/","这里"],["near","/nɪr/","近"],["idea","/aɪˈdiːə/","主意"]]},
+{g:"元",s:"/er/",n:"美式 e + 卷舌",tip:"美式读成 /er/，前面的 /e/ 要清楚，后面的 r 卷起来，别读成中文“唉”。",near:"“诶儿”",w:[["hair","/her/","头发"],["care","/ker/","关心"],["where","/wer/","哪里"]]},
+{g:"元",s:"/ʊr/",n:"美式 ʊ + 卷舌",tip:"美式读成 /ʊr/：先圆唇发短 /ʊ/，再卷舌。sure /ʃʊr/、tour /tʊr/ 都是这个音。",near:"“乌儿”",w:[["sure","/ʃʊr/","确定"],["tour","/tʊr/","旅行"],["poor","/pʊr/","穷的"]]},
 
 // ===== 辅音 28 =====
 {g:"辅",s:"/p/",n:"清·双唇爆破",tip:"双唇紧闭憋气，突然放开，送气要强（纸片会动），声带不振动。",near:"“泼”不振动",w:[["pen","/pen/","钢笔"],["map","/mæp/","地图"],["price","/praɪs/","价格"]]},
@@ -1614,21 +1614,57 @@ function toast(msg) {
 function q(en) { return esc(en).replace(/'/g, "\'"); }
 
 /* ---------- 语音 ---------- */
-var VOICES = [];
+/* ---------- 朗读：全站强制美式 en-US ---------- */
+var VOICES = [];       /* 全部英文语音 */
+var US_VOICES = [];    /* 仅美式 */
+const US_PREF = ["Google US English", "Samantha", "Alex", "Ava", "Allison", "Microsoft Aria",
+  "Microsoft Jenny", "Microsoft Guy", "Microsoft Zira", "Microsoft David", "Microsoft Mark"];
+
+function isUS(v) { return /^en[-_]US([-_]|$)/i.test(v.lang); }
+
 function loadVoices() {
-  try { VOICES = window.speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); }); } catch (e) { VOICES = []; }
+  try {
+    const all = window.speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    VOICES = all;
+    US_VOICES = all.filter(isUS);
+    US_VOICES.sort(function (a, b) {
+      const ia = US_PREF.findIndex(function (n) { return a.name.indexOf(n) >= 0; });
+      const ib = US_PREF.findIndex(function (n) { return b.name.indexOf(n) >= 0; });
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    if (!S.settings.voice || !US_VOICES.some(function (v) { return v.name === S.settings.voice; })) {
+      S.settings.voice = US_VOICES.length ? US_VOICES[0].name : "";
+    }
+  } catch (e) { VOICES = []; US_VOICES = []; }
 }
 if (window.speechSynthesis) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+function pickUSVoice() {
+  if (S.settings.voice) {
+    const m = US_VOICES.filter(function (x) { return x.name === S.settings.voice; })[0];
+    if (m) return m;
+  }
+  return US_VOICES[0] || null;
+}
+
+window.__ttsInfo = function () {
+  const v = pickUSVoice();
+  return {
+    lang: "en-US",
+    picked: v ? v.name : "(设备无美式语音，用系统默认)",
+    usCount: US_VOICES.length,
+    allEnCount: VOICES.length,
+    usList: US_VOICES.map(function (x) { return x.name; })
+  };
+};
 function speak(text, rate) {
   if (!window.speechSynthesis) { toast("这个浏览器不支持朗读，换 Chrome/Safari"); return; }
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US"; u.rate = rate || S.settings.rate || 0.85;
-    let v = null;
-    if (S.settings.voice) v = VOICES.filter(function (x) { return x.name === S.settings.voice; })[0];
-    if (!v) v = VOICES.filter(function (x) { return /en-US/i.test(x.lang); })[0] || VOICES[0];
-    if (v) u.voice = v;
+    const v = pickUSVoice();
+    if (v) { u.voice = v; u.lang = "en-US"; }
     window.speechSynthesis.speak(u);
   } catch (e) { toast("朗读失败"); }
 }
@@ -2502,7 +2538,7 @@ function renderMe() {
     }).join("") + '</select></div>' +
     '<div class="switch"><span>默认遮住英文（先听再说）</span><div class="sw ' + (S.settings.hideEn ? "on" : "") + '" onclick="toggleHide()"><i></i></div></div>' +
     '<div class="switch"><span>朗读音色</span><select id="voiceSel" style="width:150px" onchange="S.settings.voice=this.value;save();speak(\'Nice to meet you.\')">' +
-    '<option value="">自动</option>' + VOICES.slice(0, 12).map(function (v) {
+    '<option value="">自动（优先美式）</option>' + US_VOICES.slice(0, 12).map(function (v) {
       return '<option value="' + esc(v.name) + '"' + (S.settings.voice === v.name ? " selected" : "") + '>' + esc(v.name.slice(0, 22)) + '</option>';
     }).join("") + '</select></div>' +
     '<div class="tiny" style="margin-top:8px">每天固定 5 句新内容，不建议改。数量的调节靠「断不断」，不靠「一次学多少」。</div></div>' +
@@ -2515,7 +2551,9 @@ function renderMe() {
 
     '<div class="card"><h2 class="t">说明</h2><div class="tiny">' +
     '共 ' + DAY_COUNT + ' 天 / ' + CORE.length + ' 句，每周 6 天新课，第 7 天复盘。<br>' +
-    '音标为通用美式标注（IPA）。朗读用系统自带语音，Chrome / Edge / Safari 可用，微信内置浏览器多半没声音。<br>' +
+    '全站统一美式发音（en-US）：音标按美式标注，朗读固定用美式语音，语音识别也用 en-US 模型。<br>' +
+    (US_VOICES.length ? '当前设备可用的美式语音 ' + US_VOICES.length + ' 个，已选：' + esc(pickUSVoice() ? pickUSVoice().name : "自动") + '。<br>'
+      : '<span style="color:#B4453C">当前设备没检测到美式（en-US）语音，请到系统设置里安装英文（美国）语音包。</span><br>') +
     '版本 v2 · 按学习日推进，断档不会「欠账」，只是进度慢。</div></div>';
 }
 
@@ -2629,14 +2667,14 @@ function phonCard(p) {
 function renderPhon() {
   const vt = ["元", "辅", "拼读法", "字母组合", "易混对比"];
   let h = '<div class="card"><h2 class="t">48 个音标</h2>' +
-    '<div class="muted" style="margin-bottom:10px">20 个元音 + 28 个辅音。点音标右侧的 🔊 听例词，点单词也能听。</div>' +
+    '<div class="muted" style="margin-bottom:10px">按美式（General American）标注：20 个元音 + 28 个辅音。点 🔊 听到的就是美式发音。</div>' +
     '<div class="row wrap">' + vt.map(function (t) {
       return '<button class="btn sm ' + (phonTab === t ? "" : "ghost") + '" data-t="' + t + '" onclick="phonTab=this.getAttribute(\'data-t\');render()">' + t + '</button>';
     }).join("") + '</div>';
 
   if (phonTab === "元" || phonTab === "辅") {
     const list = PHON.filter(function (p) { return p.g === phonTab; });
-    h += '<div class="tiny" style="margin-top:12px">' + (phonTab === "元" ? "元音 20 个：12 个单元音 + 8 个双元音" : "辅音 28 个：爆破 6 / 摩擦 9 / 破擦 6 / 鼻音 3 / 舌侧 1 / 半元音 3") + '</div>';
+    h += '<div class="tiny" style="margin-top:12px">' + (phonTab === "元" ? "美式元音 20 个：12 个单元音 + 5 个双元音 + 3 个卷舌元音" : "辅音 28 个：爆破 6 / 摩擦 9 / 破擦 6 / 鼻音 3 / 舌侧 1 / 半元音 3") + '</div>';
     h += '<div style="margin-top:10px">' + list.map(phonCard).join("") + '</div>';
   } else if (phonTab === "拼读法") {
     h += '<div class="tiny" style="margin-top:12px">一个单词怎么从音标读出来，就四步。</div>';
