@@ -286,6 +286,9 @@ select{font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid va
 .wdot{font-size:11px;flex:0 0 12px}
 .wdot.wt0{color:#C9BFA9}.wdot.wt1{color:#C2A176}.wdot.wt2{color:#3E7C59}
 .wen{font-size:12.5px;color:#2C4034;line-height:1.45}
+
+.geosearch{width:100%;border:1px solid #E6DBC8;border-radius:10px;padding:8px 11px;font-size:13px;background:#FFFDF8;color:#2C4034;box-sizing:border-box;font-family:inherit}
+.geosearch:focus{outline:none;border-color:#B4633C}
 </style>
 </head>
 <body>
@@ -1624,6 +1627,151 @@ const PHONICS = {
   ]
 };
 
+/* 全球国家与地区：国家名 / 音标 / 中文 / 国民 */
+const GEO = {
+  intro: "客户来自哪儿，决定你用哪句话开场。这张表解决三件事：听得懂国名、说得出国名、知道对方国民怎么说（German / Dutch / Emirati 这些不按规律来）。",
+  sentences: [
+    ["Where are you from?", "/wer ər ju frəm/", "你来自哪里？", "开场第一句，任何场合都能用"],
+    ["I'm from Germany.", "/aɪm frəm ˈdʒɜːrməni/", "我来自德国。", "回答用 I'm from + 国家"],
+    ["Which country are you based in?", "/wɪtʃ ˈkʌntri ər ju beɪst ɪn/", "你的公司在哪个国家？", "问公司所在地，比 Where are you from 更商务"],
+    ["We ship to over 30 countries.", "/wi ʃɪp tə ˈoʊvər ˈθɜːrti ˈkʌntriz/", "我们发货到 30 多个国家。", "给自己背书，数字要说得干脆"],
+    ["How is the market in your country?", "/haʊ ɪz ðə ˈmɑːrkɪt ɪn jɔːr ˈkʌntri/", "你们国家市场怎么样？", "展会闲聊最安全的问题"],
+    ["Is it a big market for canvas bags?", "/ɪz ɪt ə bɪɡ ˈmɑːrkɪt fər ˈkænvəs bæɡz/", "帆布袋在那边的市场大吗？", "把话题拉回你的产品"],
+    ["Do you import from China?", "/də ju ɪmˈpɔːrt frəm ˈtʃaɪnə/", "你们从中国进口吗？", "判断对方是不是老手"],
+    ["What's the duty rate in your country?", "/wʌts ðə ˈduːti reɪt ɪn jɔːr ˈkʌntri/", "你们国家关税是多少？", "报价前必须问，直接影响落地价"],
+    ["Which port do you usually use?", "/wɪtʃ pɔːrt də ju ˈjuːʒuəli juːz/", "你们通常用哪个港口？", "问清港口才能报 CIF"],
+    ["How long does shipping take to your port?", "/haʊ lɔːŋ dəz ˈʃɪpɪŋ teɪk tə jɔːr pɔːrt/", "到你们港口要多久？", "问航程，用来倒排交期"],
+    ["Do you need CIF or FOB?", "/də ju niːd ˌsiː aɪ ˈef ɔːr ˌef oʊ ˈbiː/", "你要 CIF 还是 FOB？", "一句话分清谁负责运费"],
+    ["We have customers in Europe and the Middle East.", "/wi həv ˈkʌstəmərz ɪn ˈjʊrəp ənd ðə ˈmɪdl iːst/", "我们在欧洲和中东有客户。", "说区域，不说具体客户名"],
+    ["Is English okay for you?", "/ɪz ˈɪŋɡlɪʃ oʊˈkeɪ fər ju/", "用英语沟通可以吗？", "对方英语不好时，先问再放慢"],
+    ["Have you been to China before?", "/həv ju bɪn tə ˈtʃaɪnə bɪˈfɔːr/", "你以前来过中国吗？", "破冰必问，答案能聊十分钟"],
+    ["I've been to your country twice.", "/aɪv bɪn tə jɔːr ˈkʌntri twaɪs/", "我去过你们国家两次。", "拉近距离，对方态度会立刻变软"],
+    ["Your country is beautiful.", "/jɔːr ˈkʌntri ɪz ˈbjuːtɪfl/", "你们国家很美。", "万能赞美，不用具体到城市"],
+    ["What's the weather like there now?", "/wʌts ðə ˈweðər laɪk ðer naʊ/", "那边现在天气怎么样？", "接上一条，话题自然延伸"],
+    ["We can arrange door-to-door delivery.", "/wi kən əˈreɪndʒ dɔːr tə dɔːr dɪˈlɪvəri/", "我们可以安排门到门送货。", "对中小客户很有吸引力"],
+    ["I'll check the freight to your country.", "/aɪl tʃek ðə freɪt tə jɔːr ˈkʌntri/", "我查一下到你们国家的运费。", "不确定运费时的标准回答"],
+    ["Send my regards to your team in Italy.", "/send maɪ rɪˈɡɑːrdz tə jɔːr tiːm ɪn ˈɪtəli/", "替我向你意大利的团队问好。", "收尾金句，比 Thank you 有温度"]
+  ],
+  regions: [
+    { t: "亚洲", rows: [
+      ["China", "/ˈtʃaɪnə/", "中国", "Chinese"],
+      ["Japan", "/dʒəˈpæn/", "日本", "Japanese"],
+      ["South Korea", "/saʊθ kəˈriːə/", "韩国", "Korean"],
+      ["India", "/ˈɪndiə/", "印度", "Indian"],
+      ["Vietnam", "/ˌviːetˈnɑːm/", "越南", "Vietnamese"],
+      ["Thailand", "/ˈtaɪlænd/", "泰国", "Thai"],
+      ["Indonesia", "/ˌɪndəˈniːʒə/", "印度尼西亚", "Indonesian"],
+      ["Malaysia", "/məˈleɪʒə/", "马来西亚", "Malaysian"],
+      ["Singapore", "/ˈsɪŋəpɔːr/", "新加坡", "Singaporean"],
+      ["Philippines", "/ˈfɪlɪpiːnz/", "菲律宾", "Filipino"],
+      ["Pakistan", "/ˈpækɪstæn/", "巴基斯坦", "Pakistani"],
+      ["Bangladesh", "/ˌbæŋɡləˈdeʃ/", "孟加拉国", "Bangladeshi"],
+      ["Sri Lanka", "/ˌsriː ˈlɑːŋkə/", "斯里兰卡", "Sri Lankan"],
+      ["Myanmar", "/miˈænmɑːr/", "缅甸", "Burmese"],
+      ["Cambodia", "/kæmˈboʊdiə/", "柬埔寨", "Cambodian"],
+      ["Nepal", "/nəˈpɔːl/", "尼泊尔", "Nepali"]
+    ]},
+    { t: "欧洲", rows: [
+      ["Germany", "/ˈdʒɜːrməni/", "德国", "German"],
+      ["France", "/fræns/", "法国", "French"],
+      ["Italy", "/ˈɪtəli/", "意大利", "Italian"],
+      ["Spain", "/speɪn/", "西班牙", "Spanish"],
+      ["Portugal", "/ˈpɔːrtʃʊɡl/", "葡萄牙", "Portuguese"],
+      ["Netherlands", "/ˈneðərləndz/", "荷兰", "Dutch"],
+      ["Belgium", "/ˈbeldʒəm/", "比利时", "Belgian"],
+      ["Poland", "/ˈpoʊlənd/", "波兰", "Polish"],
+      ["Sweden", "/ˈswiːdn/", "瑞典", "Swedish"],
+      ["Norway", "/ˈnɔːrweɪ/", "挪威", "Norwegian"],
+      ["Denmark", "/ˈdenmɑːrk/", "丹麦", "Danish"],
+      ["Finland", "/ˈfɪnlənd/", "芬兰", "Finnish"],
+      ["Switzerland", "/ˈswɪtsərlənd/", "瑞士", "Swiss"],
+      ["Austria", "/ˈɔːstriə/", "奥地利", "Austrian"],
+      ["Ireland", "/ˈaɪərlənd/", "爱尔兰", "Irish"],
+      ["United Kingdom", "/juˈnaɪtɪd ˈkɪŋdəm/", "英国", "British"],
+      ["Greece", "/ɡriːs/", "希腊", "Greek"],
+      ["Czech Republic", "/tʃek rɪˈpʌblɪk/", "捷克", "Czech"],
+      ["Hungary", "/ˈhʌŋɡəri/", "匈牙利", "Hungarian"],
+      ["Romania", "/ruˈmeɪniə/", "罗马尼亚", "Romanian"],
+      ["Russia", "/ˈrʌʃə/", "俄罗斯", "Russian"],
+      ["Ukraine", "/juˈkreɪn/", "乌克兰", "Ukrainian"],
+      ["Croatia", "/kroʊˈeɪʃə/", "克罗地亚", "Croatian"],
+      ["Serbia", "/ˈsɜːrbiə/", "塞尔维亚", "Serbian"],
+      ["Bulgaria", "/bʌlˈɡeriə/", "保加利亚", "Bulgarian"],
+      ["Slovakia", "/sloʊˈvɑːkiə/", "斯洛伐克", "Slovak"],
+      ["Slovenia", "/sloʊˈviːniə/", "斯洛文尼亚", "Slovenian"],
+      ["Lithuania", "/ˌlɪθuˈeɪniə/", "立陶宛", "Lithuanian"],
+      ["Latvia", "/ˈlætviə/", "拉脱维亚", "Latvian"],
+      ["Estonia", "/eˈstoʊniə/", "爱沙尼亚", "Estonian"]
+    ]},
+    { t: "中东", rows: [
+      ["United Arab Emirates", "/juˈnaɪtɪd ˈærəb ˈemɪrəts/", "阿联酋", "Emirati"],
+      ["Saudi Arabia", "/ˈsaʊdi əˈreɪbiə/", "沙特阿拉伯", "Saudi"],
+      ["Qatar", "/ˈkɑːtɑːr/", "卡塔尔", "Qatari"],
+      ["Kuwait", "/kʊˈweɪt/", "科威特", "Kuwaiti"],
+      ["Oman", "/oʊˈmɑːn/", "阿曼", "Omani"],
+      ["Bahrain", "/bɑːˈreɪn/", "巴林", "Bahraini"],
+      ["Israel", "/ˈɪzriəl/", "以色列", "Israeli"],
+      ["Jordan", "/ˈdʒɔːrdn/", "约旦", "Jordanian"],
+      ["Lebanon", "/ˈlebənən/", "黎巴嫩", "Lebanese"],
+      ["Turkey", "/ˈtɜːrki/", "土耳其", "Turkish"],
+      ["Iran", "/ɪˈrɑːn/", "伊朗", "Iranian"],
+      ["Iraq", "/ɪˈrɑːk/", "伊拉克", "Iraqi"]
+    ]},
+    { t: "北美与中美", rows: [
+      ["United States", "/juˈnaɪtɪd steɪts/", "美国", "American"],
+      ["Canada", "/ˈkænədə/", "加拿大", "Canadian"],
+      ["Mexico", "/ˈmeksɪkoʊ/", "墨西哥", "Mexican"],
+      ["Guatemala", "/ˌɡwɑːtəˈmɑːlə/", "危地马拉", "Guatemalan"],
+      ["Costa Rica", "/ˌkoʊstə ˈriːkə/", "哥斯达黎加", "Costa Rican"],
+      ["Panama", "/ˈpænəmɑː/", "巴拿马", "Panamanian"],
+      ["Dominican Republic", "/dəˈmɪnɪkən rɪˈpʌblɪk/", "多米尼加", "Dominican"],
+      ["Cuba", "/ˈkjuːbə/", "古巴", "Cuban"],
+      ["Jamaica", "/dʒəˈmeɪkə/", "牙买加", "Jamaican"]
+    ]},
+    { t: "南美", rows: [
+      ["Brazil", "/brəˈzɪl/", "巴西", "Brazilian"],
+      ["Argentina", "/ˌɑːrdʒənˈtiːnə/", "阿根廷", "Argentine"],
+      ["Chile", "/ˈtʃɪli/", "智利", "Chilean"],
+      ["Colombia", "/kəˈlʌmbiə/", "哥伦比亚", "Colombian"],
+      ["Peru", "/pəˈruː/", "秘鲁", "Peruvian"],
+      ["Venezuela", "/ˌvenəˈzweɪlə/", "委内瑞拉", "Venezuelan"],
+      ["Ecuador", "/ˈekwədɔːr/", "厄瓜多尔", "Ecuadorian"],
+      ["Uruguay", "/ˈjʊrəɡwaɪ/", "乌拉圭", "Uruguayan"],
+      ["Paraguay", "/ˈpærəɡwaɪ/", "巴拉圭", "Paraguayan"],
+      ["Bolivia", "/bəˈlɪviə/", "玻利维亚", "Bolivian"]
+    ]},
+    { t: "非洲", rows: [
+      ["Egypt", "/ˈiːdʒɪpt/", "埃及", "Egyptian"],
+      ["South Africa", "/saʊθ ˈæfrɪkə/", "南非", "South African"],
+      ["Nigeria", "/naɪˈdʒɪriə/", "尼日利亚", "Nigerian"],
+      ["Kenya", "/ˈkenjə/", "肯尼亚", "Kenyan"],
+      ["Morocco", "/məˈrɑːkoʊ/", "摩洛哥", "Moroccan"],
+      ["Algeria", "/ælˈdʒɪriə/", "阿尔及利亚", "Algerian"],
+      ["Tunisia", "/tuˈniːʒə/", "突尼斯", "Tunisian"],
+      ["Ghana", "/ˈɡɑːnə/", "加纳", "Ghanaian"],
+      ["Ethiopia", "/ˌiːθiˈoʊpiə/", "埃塞俄比亚", "Ethiopian"],
+      ["Tanzania", "/ˌtænzəˈniːə/", "坦桑尼亚", "Tanzanian"],
+      ["Uganda", "/juˈɡændə/", "乌干达", "Ugandan"],
+      ["Senegal", "/ˈsenɪɡɔːl/", "塞内加尔", "Senegalese"],
+      ["Ivory Coast", "/ˈaɪvəri koʊst/", "科特迪瓦", "Ivorian"],
+      ["Angola", "/æŋˈɡoʊlə/", "安哥拉", "Angolan"]
+    ]},
+    { t: "大洋洲", rows: [
+      ["Australia", "/ɔːˈstreɪliə/", "澳大利亚", "Australian"],
+      ["New Zealand", "/nuː ˈziːlənd/", "新西兰", "New Zealander"],
+      ["Fiji", "/ˈfiːdʒi/", "斐济", "Fijian"],
+      ["Papua New Guinea", "/ˈpæpuə nuː ˈɡɪni/", "巴布亚新几内亚", "Papua New Guinean"]
+    ]}
+  ]
+};
+
+/* 20 句并入语料库，可默写 */
+GEO.ids = [];
+GEO.sentences.forEach(function (e) {
+  RAW.push([0, e[0], e[1], e[2], "国家"]);
+  GEO.ids.push("s" + RAW.length);
+});
+
 /* 商务对话场景：展会接待（材质 / 尺寸 / 数量 / 价格 / 交期 / 议价 / 收尾） */
 const TALK = {
   id: "fair",
@@ -2389,7 +2537,8 @@ const USE = {
   "应急": "突发问题、需要说明情况、要客户配合时",
   "实战": "展会现场综合运用，一整套连着说",
   "结课": "复盘与自我表达，也是面试/自我介绍的好句子",
-  "语法": "语法专项：把句子结构练成条件反射，换词就能用"
+  "语法": "语法专项：把句子结构练成条件反射，换词就能用",
+  "国家": "聊国家、问市场、问港口、问关税时——展会上最容易打开话匣子的一组"
 };
 const USE_DEF = "日常业务沟通通用";
 
@@ -2814,7 +2963,10 @@ function renderSchedule() {
     '<div class="tiny" style="margin-top:6px">已学 ' + (p.day - 1) + '/' + DAY_COUNT + ' 天 · 学过 ' + learnedCount(S) + '/' + CORE.length + ' 句</div>' +
     '<div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" onclick="go(&#39;lib&#39;)">按句翻（句库）</button>' +
     '<button class="btn ghost" style="flex:1" onclick="go(&#39;phon&#39;)">48 音标</button>' +
-    '<button class="btn ghost" style="flex:1" onclick="go(&#39;gram&#39;)">语法 5 讲</button></div></div>';
+    '<button class="btn ghost" style="flex:1" onclick="go(&#39;gram&#39;)">语法时态</button></div>' +
+    '<div class="row" style="margin-top:8px"><button class="btn ghost" style="flex:1" onclick="go(&#39;phonics&#39;)">自然拼读</button>' +
+    '<button class="btn ghost" style="flex:1" onclick="go(&#39;geo&#39;)">全球国家</button>' +
+    '<button class="btn ghost" style="flex:1" onclick="go(&#39;weekly&#39;)">每周复盘</button></div></div>';
 
   for (let w = 1; w <= 16; w++) {
     const days = weekDays(w);
@@ -3000,6 +3152,7 @@ function renderMe() {
     '<div class="todo" onclick="go(\'lib\')"><div class="ico">📚</div><div class="txt"><b>句库</b><small>480 句全部可搜、可按周筛、可朗读</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'stats\')"><div class="ico">📈</div><div class="txt"><b>统计与记忆曲线</b><small>掌握度、连续天数、明天要复习多少</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'talk\')"><div class="ico">🎙</div><div class="txt"><b>商务对话实战</b><small>面对面对话，语音输入，说完给评分和纠错</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'geo\')"><div class="ico">🌍</div><div class="txt"><b>全球国家与地区</b><small>95 个国家读音 + 国民说法 + 20 句国家话术</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'weekly\')"><div class="ico">🔁</div><div class="txt"><b>每周复盘</b><small>按周把 30 句整体过一遍，再整周默写</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'schedule\')"><div class="ico">▦</div><div class="txt"><b>全部课程总览</b><small>96 天 / 480 句全景，预习或补课</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'phonics\')"><div class="ico">🔤</div><div class="txt"><b>自然拼读法</b><small>字母音 / magic e / 组合音 / 音节拼合</small></div><span class="tiny">›</span></div>' +
@@ -3082,12 +3235,13 @@ function render() {
   else if (view === "gram") html = renderGram();
   else if (view === "phonics") html = renderPhonics();
   else if (view === "weekly") html = renderWeekly();
+  else if (view === "geo") html = renderGeo();
   else if (view === "talk") html = renderTalk();
   else html = renderMe();
   $("#view").innerHTML = html;
 
   const map = { today: "today", learn: "today", dict: "dict", wrong: "wrong",
-                schedule: "schedule", lib: "me", stats: "me", method: "me", phon: "me", gram: "me", phonics: "me", weekly: "me", talk: "talk", me: "me" };
+                schedule: "schedule", lib: "me", stats: "me", method: "me", phon: "me", gram: "me", phonics: "me", weekly: "me", geo: "me", talk: "talk", me: "me" };
   const active = map[view] || "today";
   document.querySelectorAll("#tabbar button").forEach(function (b) {
     b.classList.toggle("on", b.getAttribute("data-tab") === active);
@@ -3800,6 +3954,85 @@ function renderWeekly() {
 
   h += '<div class="tiny" style="margin-top:12px">○ 没学　◐ 复习中（1–3 格）　● 已掌握（4 格以上）</div>';
   return h + '</div>';
+}
+
+/* ================= 全球国家与地区 ================= */
+var geoRegion = "全部", geoQ = "";
+
+function geoAllRows() {
+  const out = [];
+  GEO.regions.forEach(function (r) {
+    r.rows.forEach(function (row) { out.push([r.t, row[0], row[1], row[2], row[3]]); });
+  });
+  return out;
+}
+function geoFilter() {
+  let rows = geoAllRows();
+  if (geoRegion !== "全部") rows = rows.filter(function (x) { return x[0] === geoRegion; });
+  if (geoQ) {
+    const q = geoQ.toLowerCase().trim();
+    rows = rows.filter(function (x) {
+      return x[1].toLowerCase().indexOf(q) >= 0 || x[3].indexOf(geoQ.trim()) >= 0 || x[4].toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  return rows;
+}
+
+function dictGeo() {
+  const map = {};
+  DATA.forEach(function (it) { map[it.id] = it; });
+  dq = GEO.ids.map(function (id) { return map[id]; }).filter(Boolean);
+  if (!dq.length) { toast("句子还没加载"); return; }
+  finishInfo = null; queueWeek = 0;
+  di = 0; dState = null; dHint = 0;
+  view = "dict"; render(); window.scrollTo(0, 0);
+}
+
+function renderGeo() {
+  const rows = geoFilter();
+  let h = '<div class="card"><h2 class="t">全球国家与地区</h2>' +
+    '<div class="muted">' + esc(GEO.intro) + '</div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn terra" style="flex:1" onclick="dictGeo()">默写这 20 句国家话术</button></div>' +
+    '<div class="sub2">20 句国家话术（点 🔊 听）</div>' +
+    '<div class="list">' + GEO.sentences.map(function (e) { return gramExRow(e); }).join("") + '</div>';
+
+  // 地区筛选
+  const regs = ["全部"].concat(GEO.regions.map(function (r) { return r.t; }));
+  h += '<div class="sub2">国家表（' + geoAllRows().length + ' 个 · 点国名听读音）</div>' +
+    '<div class="row wrap">' + regs.map(function (t) {
+      return '<button class="btn sm ' + (geoRegion === t ? "" : "ghost") + '" data-r="' + t +
+        '" onclick="geoRegion=this.getAttribute(&#39;data-r&#39;);render()">' + t + '</button>';
+    }).join("") + '</div>' +
+    '<div style="margin-top:8px"><input class="geosearch" placeholder="搜：Germany / 德国 / German" value="' + esc(geoQ) +
+    '" oninput="geoQ=this.value;renderKeepFocus()"></div>';
+
+  h += '<div class="tblwrap"><table class="gt"><thead><tr><th>国家</th><th>音标</th><th>中文</th><th>国民</th></tr></thead><tbody>' +
+    rows.map(function (r) {
+      return '<tr><td class="rh"><span class="wbtn" data-w="' + r[1] + '" onclick="speakW(this)">' + esc(r[1]) + '</span></td>' +
+        '<td style="font-size:10.5px;color:#8A8272">' + esc(r[2]) + '</td>' +
+        '<td>' + esc(r[3]) + '</td>' +
+        '<td style="font-size:11px">' + esc(r[4]) + '</td></tr>';
+    }).join("") + '</tbody></table></div>';
+
+  if (!rows.length) h += '<div class="muted" style="margin-top:10px">没搜到，换个关键词试试（支持英文、中文、国民）。</div>';
+
+  h += '<div class="tiny" style="margin-top:12px">国民一栏就是「某国人」的形容词，句子里的用法：a German buyer / German customers / They are German.</div>';
+  return h + '</div>';
+}
+
+/* 搜索时重绘但保持输入焦点 */
+function renderKeepFocus() {
+  const pos = geoQ.length;
+  render();
+  const el = document.querySelector(".geosearch");
+  if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) { } }
+}
+
+function geoEntry() {
+  return '<div class="todo" data-v="geo" onclick="go(this.getAttribute(&#39;data-v&#39;))">' +
+    '<div class="ico">🌍</div><div class="txt"><b>全球国家与地区</b>' +
+    '<small>95 个国家读音 + 国民说法 + 20 句国家话术</small></div>' +
+    '<span class="tiny">›</span></div>';
 }
 
 </script>
