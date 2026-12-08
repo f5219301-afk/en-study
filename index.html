@@ -1,0 +1,2901 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2C4034">
+<title>祥蚨英语 · 96 天学习工作台</title>
+<style>
+:root{
+  --ink:#2C4034; --ink2:#3B5445; --terra:#B4633C; --terra2:#C9754C;
+  --cream:#F4EDDF; --paper:#FFFDF8; --line:#E6DBC8; --muted:#7E8A80;
+  --ok:#3E7C59; --bad:#B4453C; --gold:#C2A176; --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--cream); color:var(--ink); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--cream);
+  display:flex;flex-direction:column;position:relative}
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;
+  padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;
+  justify-content:space-between;height:calc(52px + env(safe-area-inset-top))}
+.brand{font-weight:700;font-size:16px;letter-spacing:.5px;display:flex;align-items:baseline;gap:8px}
+.brand span{font-weight:400;font-size:11px;color:#C9D6CB;letter-spacing:0}
+.chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
+  color:#fff;font-size:12px;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.chip.hot{background:rgba(180,99,60,.9);border-color:transparent}
+/* ---------- 视图 ---------- */
+main{flex:1;padding:14px 14px 88px}
+.sec{margin-bottom:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px;box-shadow:0 1px 2px rgba(44,64,52,.04)}
+.card+.card{margin-top:10px}
+h2.t{font-size:14px;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:6px}
+h2.t:before{content:"";width:3px;height:14px;background:var(--terra);border-radius:2px;display:block}
+.muted{color:var(--muted);font-size:12.5px}
+.tiny{font-size:11.5px;color:var(--muted)}
+.center{text-align:center}
+/* ---------- 进度环 ---------- */
+.ring-wrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:92px;height:92px;flex:0 0 92px}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-weight:700;font-size:19px;line-height:1}
+.ring .num>span{white-space:nowrap}
+.ring .num small{font-size:10px;font-weight:400;color:var(--muted);margin-top:3px}
+/* ---------- 待办行 ---------- */
+.todo{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.todo:last-child{border-bottom:0;padding-bottom:2px}
+.todo .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;background:var(--cream);flex:0 0 34px}
+.todo .txt{flex:1;min-width:0}
+.todo .txt b{display:block;font-size:14px}
+.todo .txt small{color:var(--muted);font-size:11.5px}
+.todo.done .txt b{color:var(--muted);text-decoration:line-through}
+/* ---------- 按钮 ---------- */
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;
+  padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:.15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.terra{background:var(--terra);border-color:var(--terra)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.block{width:100%;display:block;padding:13px}
+.btn:disabled{opacity:.4}
+.btn.gray{background:#EFEAE0;border-color:var(--line);color:var(--ink)}
+/* ---------- 学习卡 ---------- */
+.study{position:relative}
+.study .meta{display:flex;justify-content:space-between;align-items:center;
+  font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.tag{background:var(--cream);border-radius:6px;padding:2px 7px;font-size:11px;color:var(--ink2)}
+.en{font-size:23px;line-height:1.42;font-weight:600;letter-spacing:.2px;
+  color:var(--ink);margin:6px 0 8px;word-break:break-word;font-family:Georgia,"Times New Roman",serif}
+.en.hide{filter:blur(7px);user-select:none}
+.ipa{font-size:13px;color:var(--terra);margin-bottom:8px;font-family:"Times New Roman",serif;
+  word-break:break-word}
+.cn{font-size:14.5px;color:var(--ink2);margin-bottom:6px}
+.tip{font-size:11.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:8px;margin-top:8px}
+.speak{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);
+  background:#fff;color:var(--terra);font-size:16px;cursor:pointer}
+.speak:active{background:var(--cream)}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.spacer{flex:1}
+.judge{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.judge .btn{padding:12px 4px;font-size:13px}
+.judge .b1{background:#F6E9E7;border-color:#E4C9C4;color:#8E3E35}
+.judge .b2{background:#FBF1E2;border-color:#EBD6B4;color:#8A5A22}
+.judge .b3{background:#E7F0E9;border-color:#C6D9CB;color:#2F6244}
+.imgbox{margin:10px 0;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+  background:var(--cream);position:relative}
+.imgbox img{width:100%;display:block;max-height:260px;object-fit:cover}
+.imgbox .ph{padding:26px 10px;text-align:center;color:var(--muted);font-size:12px;cursor:pointer}
+/* ---------- 输入 ---------- */
+input[type=text],input[type=search],textarea{width:100%;font-family:inherit;font-size:15px;
+  padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+  outline:none}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(194,161,118,.15)}
+.diff{font-size:16px;line-height:1.9;font-family:Georgia,serif;word-break:break-word}
+.diff i{font-style:normal;padding:1px 3px;border-radius:4px;margin:0 1px;display:inline-block}
+.diff .w-ok{background:#E7F0E9;color:#2F6244}
+.diff .w-bad{background:#F6E3E0;color:#8E3E35;text-decoration:line-through}
+.diff .w-miss{background:#FBF1E2;color:#8A5A22;border-bottom:2px solid var(--terra)}
+.big-ok{font-size:15px;font-weight:700;color:var(--ok)}
+.big-bad{font-size:15px;font-weight:700;color:var(--bad)}
+/* ---------- 列表 ---------- */
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.item:last-child{border-bottom:0}
+.item .l{flex:1;min-width:0}
+.item .en-s{font-size:14px;font-weight:600;font-family:Georgia,serif;word-break:break-word}
+.item .cn-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pill{font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--cream);color:var(--ink2);
+  white-space:nowrap}
+.pill.ok{background:#E7F0E9;color:#2F6244}
+.pill.bad{background:#F6E3E0;color:#8E3E35}
+.pill.due{background:#FBF1E2;color:#8A5A22}
+/* ---------- 统计 ---------- */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat small{font-size:11px;color:var(--muted)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px}
+.heat i{aspect-ratio:1;border-radius:4px;background:#EDE6D8;display:block}
+.heat i.l1{background:#CFDCCF}.heat i.l2{background:#9DBCA6}
+.heat i.l3{background:#5E8B6C}.heat i.l4{background:#2C4034}
+.bar{height:8px;border-radius:6px;background:#EDE6D8;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--terra);border-radius:6px}
+/* ---------- 底部导航 ---------- */
+.tabbar{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;z-index:40;
+  background:rgba(255,253,248,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{background:none;border:0;font-family:inherit;font-size:11px;color:var(--muted);
+  padding:9px 0 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+  position:relative}
+.tabbar button em{font-style:normal;font-size:19px;line-height:1;filter:grayscale(1);opacity:.6}
+.tabbar button.on{color:var(--ink);font-weight:700}
+.tabbar button.on em{filter:none;opacity:1}
+.tabbar button .badge{position:absolute;top:4px;right:calc(50% - 20px);background:var(--terra);
+  color:#fff;font-size:9.5px;min-width:16px;height:16px;border-radius:9px;line-height:16px;
+  padding:0 4px;font-weight:700}
+/* ---------- 提示 / 弹层 ---------- */
+.banner{border-radius:12px;padding:11px 13px;font-size:12.5px;margin-bottom:12px;
+  display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.banner.warn{background:#FBF1E2;border:1px solid #EBD6B4;color:#7A4E1B}
+.banner.danger{background:#F6E3E0;border:1px solid #E4C9C4;color:#8E3E35}
+.banner.info{background:#EAF0EC;border:1px solid #CDDCD2;color:#2F6244}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:rgba(44,64,52,.95);
+  color:#fff;font-size:13px;padding:9px 16px;border-radius:22px;opacity:0;transition:.25s;
+  pointer-events:none;z-index:99;max-width:80%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(30,40,34,.45);
+  display:flex;align-items:flex-end;justify-content:center}
+.modal.hidden{display:none}
+.sheet{background:var(--paper);width:100%;max-width:520px;border-radius:18px 18px 0 0;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font-size:15px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;
+  border-bottom:1px dashed var(--line);font-size:13.5px}
+.switch:last-child{border-bottom:0}
+.sw{width:44px;height:26px;border-radius:14px;background:#DCD4C4;position:relative;
+  transition:.2s;flex:0 0 44px;cursor:pointer}
+.sw.on{background:var(--ok)}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;
+  transition:.2s;display:block}
+.sw.on i{left:21px}
+.empty{text-align:center;padding:34px 10px;color:var(--muted);font-size:13px}
+.empty .big{font-size:34px;display:block;margin-bottom:8px;opacity:.5}
+hr.sep{border:0;border-top:1px dashed var(--line);margin:14px 0}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;
+  border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+select{font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);
+  border-radius:9px;background:#fff;color:var(--ink);width:100%}
+@media(max-width:360px){.en{font-size:20px}}
+
+/* ---- 48 音标 ---- */
+.ph{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ph .h{display:flex;align-items:center;gap:8px}
+.ph .ip{font-size:20px;font-weight:800;color:var(--ink);letter-spacing:.3px}
+.ph .nm{font-size:10.5px;color:#fff;background:var(--terra);padding:1.5px 7px;border-radius:8px;white-space:nowrap;font-weight:600}
+.ph .tp{font-size:12.5px;color:#54635A;margin-top:6px;line-height:1.62}
+.ph .ws{font-size:11.5px;color:#7C8A7F;margin-top:6px;line-height:1.9}
+.ph .wbtn{color:#2C4034;font-weight:700;border-bottom:1px dotted #C2A176;cursor:pointer;margin-right:2px}
+.ph .wipa{color:#8A8272;margin-left:2px}
+.ph .wdot{color:#D6CBB4;margin:0 5px}
+
+/* ---- 逐句增强 ---- */
+.kw{color:#B4633C;font-weight:700}
+.use{font-size:12px;color:#54635A;background:#F4EDDF;border-radius:9px;padding:7px 10px;margin-top:10px;line-height:1.55}
+.use b{color:#B4633C;font-size:11px;margin-right:6px}
+.pat{margin-top:9px;border-left:3px solid #C2A176;padding:2px 0 2px 10px}
+.pat>b{font-size:11px;color:#B4633C;display:block;margin-bottom:3px}
+.pat code{font-size:12.5px;color:#2C4034;background:#FBF7EF;border:1px solid #E6DBC8;border-radius:6px;padding:2px 6px;display:inline-block;line-height:1.55}
+.pat .pn{font-size:11.5px;color:#7C8A7F;margin-top:5px;line-height:1.5}
+.pat .ps{font-size:11.5px;color:#8A6A44;margin-top:3px;line-height:1.5}
+
+/* ---- 语法 ---- */
+.gcore{background:#2C4034;color:#fff;border-radius:11px;padding:10px 12px;margin:12px 0 4px;font-size:12.5px;line-height:1.62}
+.gcore b{display:block;color:#F4EDDF;font-size:13px;margin-bottom:4px}
+.gblk{margin-top:11px;font-size:12.5px;line-height:1.62;color:#54635A}
+.gblk>b{display:block;color:#2C4034;font-size:12px;margin-bottom:2px}
+.tblwrap{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch}
+.gt{border-collapse:collapse;width:100%;font-size:11.5px}
+.gt th{background:#F4EDDF;color:#2C4034;font-weight:700;padding:6px 8px;border:1px solid #E6DBC8;white-space:nowrap;text-align:left}
+.gt td{padding:6px 8px;border:1px solid #EFE7D7;color:#54635A;vertical-align:top}
+.gt td.rh{color:#B4633C;font-weight:700;white-space:nowrap}
+.sub2{font-size:12px;font-weight:700;color:#B4633C;margin:16px 0 8px}
+.gnt{font-size:11px;color:#8A6A44;margin-top:4px;line-height:1.5}
+.gerr{font-size:12px;color:#7A4A3A;background:#FAF0EA;border-left:3px solid #D9A38C;border-radius:0 8px 8px 0;padding:7px 10px;margin-bottom:6px;line-height:1.55}
+
+/* ---- 对话实战 ---- */
+.tk-sc{background:#F4EDDF;border-radius:11px;padding:11px 12px;margin-top:12px}
+.tk-sc b{font-size:13.5px;color:#2C4034}
+.chat{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.55}
+.bub .who{display:block;font-size:10px;font-weight:700;opacity:.65;margin-bottom:2px;letter-spacing:.4px}
+.bub.cus{background:#F1EBE0;color:#2C4034;border-bottom-left-radius:4px;align-self:flex-start}
+.bub.me{background:#B4633C;color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.bub .tr{display:block;font-size:11px;color:#8A7A62;margin-top:4px}
+.bub.me .tr{color:#F7E7DD}
+.spk{display:inline-block;margin-top:6px;font-size:11px;color:#B4633C;background:#fff;border:1px solid #E6DBC8;border-radius:20px;padding:2px 8px}
+.tk-in{margin-top:14px}
+.tk-in textarea{width:100%;border:1px solid #E6DBC8;border-radius:10px;padding:9px 11px;font-size:14px;font-family:inherit;background:#FFFDF8;color:#2C4034;resize:vertical;box-sizing:border-box}
+.tk-in textarea:focus{outline:none;border-color:#B4633C}
+.btn.mic{background:#2C4034;color:#fff;flex:0 0 auto;padding:0 14px}
+.btn.mic.on{background:#B4453C;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
+.hk{margin-top:12px;background:#FBF7EF;border:1px dashed #C2A176;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:#5A4D3A}
+.hk>b{display:block;font-size:11px;color:#B4633C;margin-bottom:3px}
+.hkm{margin-top:8px;padding-top:8px;border-top:1px dashed #D9CFBB}
+.hkm b{display:block;font-size:11px;color:#3B5445;margin-bottom:3px}
+.scwrap{display:flex;align-items:center;gap:16px;margin:10px 0 4px}
+.scbig{font-size:40px;font-weight:800;color:#B4633C;line-height:1}
+.scbig small{font-size:13px;font-weight:600;margin-left:2px}
+.scmeta{font-size:12.5px;color:#54635A;line-height:1.9}
+.scmeta b{color:#2C4034}
+.rv{border:1px solid #EFE7D7;border-radius:11px;padding:10px 12px;margin-bottom:9px;background:#FFFDF8}
+.rvh{font-size:10.5px;font-weight:700;color:#B4633C;margin-bottom:4px;letter-spacing:.3px}
+.rvq{font-size:12.5px;color:#2C4034;line-height:1.5;margin-bottom:6px}
+.rva{font-size:12.5px;color:#54635A;line-height:1.55}
+.rva b{color:#2C4034}
+.rvmiss{font-size:12px;color:#B4453C;background:#FBEEEC;border-radius:7px;padding:5px 8px;margin-top:6px}
+.rvok{font-size:12px;color:#3E7C59;margin-top:6px}
+.rvge{font-size:12px;color:#7A4A3A;background:#FAF0EA;border-left:3px solid #D9A38C;border-radius:0 7px 7px 0;padding:6px 9px;margin-top:6px;line-height:1.55}
+.rvge s{opacity:.7}
+.rvge b{color:#2C4034}
+.rvm{font-size:12.5px;color:#3B5445;background:#F4EDDF;border-radius:8px;padding:7px 10px;margin-top:7px;line-height:1.6}
+.rvm b{color:#B4633C;font-size:11px;display:block;margin-bottom:2px}
+.adv{font-size:12.5px;color:#54635A;line-height:1.65;padding-left:12px;position:relative;margin-bottom:7px}
+.adv:before{content:"·";position:absolute;left:2px;color:#B4633C;font-weight:800}
+
+/* ---- 课程总览 ---- */
+.ovrow{display:flex;gap:8px;margin-top:12px}
+.ov{flex:1;background:#F4EDDF;border-radius:10px;padding:8px 4px;text-align:center}
+.ov b{display:block;font-size:17px;color:#2C4034;line-height:1.2}
+.ov small{font-size:10.5px;color:#8A7A62}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">祥蚨英语<span>96 天课程</span></div>
+    <div class="chip" id="streakChip">🔥 0 天</div>
+  </header>
+  <main id="view">
+    <!-- 静态首屏：脚本没跑起来时也能看到内容 -->
+    <div id="boot">
+      <div class="card">
+        <h2 class="t">开始前先读这一句</h2>
+        <div class="muted" style="margin-bottom:10px">如果你看到的是这一屏静态文字、点按钮没反应，说明当前打开方式没有运行网页脚本。
+          请换成 <b>Chrome（安卓）</b> 或 <b>Safari（苹果）</b> 打开本文件，不要用微信内置浏览器、iOS「文件」预览或相册类 App 打开。</div>
+        <div class="banner info"><span>↓</span><div>下面就是今天要学的 5 句，先照着念也可以。</div></div>
+      </div>
+      <div class="card">
+        <h2 class="t">第 1 天 · 破冰五句：让客户停下来</h2>
+        <div class="item"><div class="l">
+          <div class="en-s">Hi, welcome to our booth.</div>
+          <div class="cn-s">嗨，欢迎来我们展位。　/haɪ ˈwelkəm tə aʊər buːθ/</div></div></div>
+        <div class="item"><div class="l">
+          <div class="en-s">Nice to meet you.</div>
+          <div class="cn-s">很高兴见到你。　/naɪs tə ˈmiːt juː/</div></div></div>
+        <div class="item"><div class="l">
+          <div class="en-s">I&#39;m Zhengqiong from Xiangfu Bags.</div>
+          <div class="cn-s">我是祥蚨箱包的郑琼。　/aɪm ˈdʒʌŋtʃɒŋ frəm ˈʃɑːŋfuː bæɡz/</div></div></div>
+        <div class="item"><div class="l">
+          <div class="en-s">We are a canvas bag factory.</div>
+          <div class="cn-s">我们是帆布袋工厂。　/wi ər ə ˈkænvəs bæɡ ˈfæktəri/</div></div></div>
+        <div class="item"><div class="l">
+          <div class="en-s">Here is my card.</div>
+          <div class="cn-s">这是我的名片。　/hɪr ɪz maɪ kɑːrd/</div></div></div>
+        <div class="tiny" style="margin-top:10px">完整课程：16 周 / 96 个学习日 / 480 句，按天推进。分 5 个页签：今日 / 日程 / 默写 / 错题 / 我的。<br>正常情况下上面这段会被工作台自动替换。</div>
+      </div>
+    </div>
+  </main>
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="today" class="on"><em>◉</em>今日</button>
+    <button data-tab="talk"><em>🎙</em>对话</button>
+    <button data-tab="dict"><em>✎</em>默写</button>
+    <button data-tab="wrong"><em>✦</em>错题</button>
+    <button data-tab="me"><em>☰</em>我的</button>
+  </nav>
+</div>
+<div id="toast"></div>
+<div id="modal" class="modal hidden"></div>
+
+<script>
+const RAW = [];
+/* 第 1–2 周：破冰与自我介绍 / 产品基础 */
+RAW.push(
+// ---- Week 1 · Day 1-6 破冰与自我介绍 ----
+[1,"Hi, welcome to our booth.","/haɪ ˈwelkəm tə aʊər buːθ/","嗨，欢迎来我们展位。","破冰"],
+[1,"Nice to meet you.","/naɪs tə ˈmiːt juː/","很高兴见到你。","破冰"],
+[1,"I'm Zhengqiong from Xiangfu Bags.","/aɪm ˈdʒʌŋtʃɒŋ frəm ˈʃɑːŋfuː bæɡz/","我是祥蚨箱包的郑琼。","介绍"],
+[1,"We are a canvas bag factory.","/wi ər ə ˈkænvəs bæɡ ˈfæktəri/","我们是帆布袋工厂。","介绍"],
+[1,"Here is my card.","/hɪr ɪz maɪ kɑːrd/","这是我的名片。","跟进"],
+[2,"We have been in this line for over 10 years.","/wi həv bɪn ɪn ðɪs laɪn fər ˈoʊvər ten jɪrz/","我们做这行十多年了。","介绍"],
+[2,"Our main products are canvas tote bags and shopping bags.","/aʊr meɪn ˈprɑːdəkts ər ˈkænvəs toʊt bæɡz ənd ˈʃɑːpɪŋ bæɡz/","我们主要做帆布手提袋和购物袋。","介绍"],
+[2,"We mainly export to Europe and the Middle East.","/wi ˈmeɪnli ɪkˈspɔːrt tə ˈjʊrəp ənd ðə ˈmɪdl iːst/","我们主要出口欧洲和中东。","介绍"],
+[2,"We work with many promotion companies.","/wi wɜːrk wɪð ˈmeni prəˈmoʊʃn ˈkɑːmpəniz/","我们和很多促销品公司合作。","介绍"],
+[2,"Our factory is in Wenzhou, Zhejiang.","/aʊr ˈfæktəri ɪz ɪn ˈwʌndʒoʊ, ˈdʒɜːdʒɑːŋ/","我们工厂在浙江温州。","介绍"],
+[3,"Please come in and have a look.","/pliːz kʌm ɪn ənd hæv ə lʊk/","请进来看一下。","破冰"],
+[3,"Please take a seat. I'll get you a catalogue.","/pliːz teɪk ə siːt. aɪl ɡet ju ə ˈkætəlɔːɡ/","请坐，我给你拿本目录。","破冰"],
+[3,"I won't take your time. Just one minute.","/aɪ woʊnt teɪk jɔːr taɪm. dʒʌst wʌn ˈmɪnɪt/","不耽误你时间，就一分钟。","破冰"],
+[3,"We are a professional manufacturer.","/wi ər ə prəˈfeʃənl ˌmænjuˈfæktʃərər/","我们是专业制造商。","介绍"],
+[3,"This is our newest design for 2027.","/ðɪs ɪz aʊr ˈnuːɪst dɪˈzaɪn fər tuː ˈθaʊznd ˈtwenti ˈsevn/","这是我们 2027 年的最新款。","产品"],
+[4,"What kind of bags are you looking for?","/wʌt kaɪnd əv bæɡz ər ju ˈlʊkɪŋ fɔːr/","你在找什么样的包？","问需求"],
+[4,"Which market do you sell to?","/wɪtʃ ˈmɑːrkɪt də ju sel tuː/","你卖到哪个市场？","问需求"],
+[4,"What size and quantity do you need?","/wʌt saɪz ənd ˈkwɑːntəti də ju niːd/","你要什么尺寸、多少数量？","问需求"],
+[4,"Do you need your logo printed?","/də ju niːd jɔːr ˈloʊɡoʊ ˈprɪntɪd/","需要印你的 logo 吗？","问需求"],
+[4,"Do you need a sample first?","/də ju niːd ə ˈsæmpl fɜːrst/","要先看样品吗？","问需求"],
+[5,"How many pieces do you need?","/haʊ ˈmeni ˈpiːsɪz də ju niːd/","你需要多少件？","问需求"],
+[5,"What's your target price?","/wʌts jɔːr ˈtɑːrɡɪt praɪs/","你的目标价是多少？","问需求"],
+[5,"Is it for promotion or for retail?","/ɪz ɪt fər prəˈmoʊʃn ɔːr fər ˈriːteɪl/","是促销用还是零售用？","问需求"],
+[5,"Do you need a sample before the order?","/də ju niːd ə ˈsæmpl bɪˈfɔːr ði ˈɔːrdər/","下单前需要样品吗？","问需求"],
+[5,"Are you looking for a specific item?","/ər ju ˈlʊkɪŋ fər ə spəˈsɪfɪk ˈaɪtəm/","你是在找某一款特定的产品吗？","问需求"],
+[6,"May I have your card?","/meɪ aɪ hæv jɔːr kɑːrd/","可以给我一张你的名片吗？","跟进"],
+[6,"Can I add you on WhatsApp?","/kən aɪ æd ju ɑːn ˈwʌtsæp/","可以加你 WhatsApp 吗？","跟进"],
+[6,"I'll send you our catalogue and quotation today.","/aɪl send ju aʊr ˈkætəlɔːɡ ənd kwoʊˈteɪʃn təˈdeɪ/","我今天把目录和报价发你。","跟进"],
+[6,"What's your email address?","/wʌts jɔːr ˈiːmeɪl əˈdres/","你的邮箱是多少？","跟进"],
+[6,"It was nice talking to you. Enjoy the show!","/ɪt wəz naɪs ˈtɔːkɪŋ tə ju. ɪnˈdʒɔɪ ðə ʃoʊ/","很高兴和你聊，祝你展会顺利！","收尾"],
+
+// ---- Week 2 · Day 7-12 产品基础 ----
+[7,"It's 100% cotton canvas.","/ɪts wʌn ˈhʌndrəd pərˈsent ˈkɑːtn ˈkænvəs/","这是 100% 全棉帆布。","产品"],
+[7,"The weight is 12 ounce.","/ðə weɪt ɪz twelv aʊns/","克重是 12 盎司。","产品"],
+[7,"We also have 8 ounce and 10 ounce.","/wi ˈɔːlsoʊ hæv eɪt aʊns ənd ten aʊns/","我们也有 8 盎司和 10 盎司的。","产品"],
+[7,"This one is made of recycled cotton.","/ðɪs wʌn ɪz meɪd əv ˌriːˈsaɪkld ˈkɑːtn/","这款是再生棉做的。","产品"],
+[7,"The lining is polyester.","/ðə ˈlaɪnɪŋ ɪz ˌpɑːliˈestər/","内衬是涤纶。","产品"],
+[8,"The size is 38 by 42 centimeters.","/ðə saɪz ɪz ˈθɜːrti eɪt baɪ ˈfɔːrti tuː ˈsentɪmiːtərz/","尺寸是 38 × 42 厘米。","产品"],
+[8,"We can make any size you need.","/wi kən meɪk ˈeni saɪz ju niːd/","尺寸可以按你需要做。","产品"],
+[8,"The handle is 60 centimeters long.","/ðə ˈhændl ɪz ˈsɪksti ˈsentɪmiːtərz lɔːŋ/","提手长 60 厘米。","产品"],
+[8,"The bottom is reinforced.","/ðə ˈbɑːtəm ɪz ˌriːɪnˈfɔːrst/","底部加固过。","产品"],
+[8,"It can hold about 10 kilos.","/ɪt kən hoʊld əˈbaʊt ten ˈkiːloʊz/","能承重约 10 公斤。","产品"],
+[9,"We do silk screen printing.","/wi duː sɪlk skriːn ˈprɪntɪŋ/","我们做丝网印刷。","工艺"],
+[9,"We also do heat transfer printing.","/wi ˈɔːlsoʊ duː hiːt ˈtrænsfər ˈprɪntɪŋ/","我们也做热转印。","工艺"],
+[9,"We can do embroidery.","/wi kən duː ɪmˈbrɔɪdəri/","我们可以做刺绣。","工艺"],
+[9,"Silk screen is cheaper for big quantity.","/sɪlk skriːn ɪz ˈtʃiːpər fər bɪɡ ˈkwɑːntəti/","数量大用丝印更便宜。","工艺"],
+[9,"The printing cost depends on the number of colors.","/ðə ˈprɪntɪŋ kɔːst dɪˈpendz ɑːn ðə ˈnʌmbər əv ˈkʌlərz/","印刷费取决于颜色数量。","工艺"],
+[10,"We can make it in any color you want.","/wi kən meɪk ɪt ɪn ˈeni ˈkʌlər ju wɑːnt/","颜色可以按你要的做。","产品"],
+[10,"Here is our color card.","/hɪr ɪz aʊr ˈkʌlər kɑːrd/","这是我们的色卡。","产品"],
+[10,"Each piece is packed in one poly bag.","/iːtʃ piːs ɪz pækt ɪn wʌn ˈpɑːli bæɡ/","每件装一个胶袋。","产品"],
+[10,"We can do individual packing with a hang tag.","/wi kən duː ˌɪndɪˈvɪdʒuəl ˈpækɪŋ wɪð ə hæŋ tæɡ/","可以做带吊牌的独立包装。","产品"],
+[10,"The carton size is 50 by 40 by 30 centimeters.","/ðə ˈkɑːrtn saɪz ɪz ˈfɪfti baɪ ˈfɔːrti baɪ ˈθɜːrti ˈsentɪmiːtərz/","外箱尺寸 50 × 40 × 30 厘米。","产品"],
+[11,"Our quality is stable. We check every piece.","/aʊr ˈkwɑːləti ɪz ˈsteɪbl. wi tʃek ˈevri piːs/","我们质量稳定，每件都检。","质量"],
+[11,"We have our own QC team.","/wi hæv aʊr oʊn ˌkjuːˈsiː tiːm/","我们有自己的质检团队。","质量"],
+[11,"The stitching is double stitched.","/ðə ˈstɪtʃɪŋ ɪz ˈdʌbl stɪtʃt/","车缝是双线。","质量"],
+[11,"It's eco-friendly and AZO free.","/ɪts ˈiːkoʊ ˈfrendli ənd ˈeɪzoʊ friː/","环保，不含偶氮。","质量"],
+[11,"We can send you the test report.","/wi kən send ju ðə test rɪˈpɔːrt/","可以给你测试报告。","质量"],
+[12,"Let me show you on my phone.","/let mi ʃoʊ ju ɑːn maɪ foʊn/","我用手机给你看。","救场"],
+[12,"Sorry, my English is not very good.","/ˈsɑːri, maɪ ˈɪŋɡlɪʃ ɪz nɑːt ˈveri ɡʊd/","抱歉，我英语不太好。","救场"],
+[12,"Could you say that again, please?","/kʊd ju seɪ ðæt əˈɡen, pliːz/","能再说一遍吗？","救场"],
+[12,"Let me check with my factory and get back to you.","/let mi tʃek wɪð maɪ ˈfæktəri ənd ɡet bæk tə ju/","我跟工厂确认后回复你。","救场"],
+[12,"One moment, please.","/wʌn ˈmoʊmənt, pliːz/","请稍等。","救场"]
+);
+
+/* 第 3–4 周：报价与术语 / 展会全流程验收 */
+RAW.push(
+// ---- Week 3 · Day 13-18 报价与贸易术语 ----
+[13,"Our MOQ is 500 pieces.","/aʊr ˌem oʊ ˈkjuː ɪz faɪv ˈhʌndrəd ˈpiːsɪz/","起订量 500 件。","报价"],
+[13,"The unit price is 1.8 dollars, FOB Ningbo.","/ðə ˈjuːnɪt praɪs ɪz wʌn pɔɪnt eɪt ˈdɑːlərz, ˌef oʊ ˈbiː ˈnɪŋboʊ/","单价 1.8 美元，宁波离岸价。","报价"],
+[13,"This price is based on 1,000 pieces.","/ðɪs praɪs ɪz beɪst ɑːn wʌn ˈθaʊznd ˈpiːsɪz/","这个价是按 1000 件算的。","报价"],
+[13,"The quotation is valid for 30 days.","/ðə kwoʊˈteɪʃn ɪz ˈvælɪd fər ˈθɜːrti deɪz/","报价有效期 30 天。","报价"],
+[13,"All prices are in US dollars.","/ɔːl ˈpraɪsɪz ər ɪn ˌjuː ˈes ˈdɑːlərz/","所有价格都是美元。","报价"],
+[14,"For 2,000 pieces, the price is 1.65 dollars.","/fər tuː ˈθaʊznd ˈpiːsɪz, ðə praɪs ɪz wʌn pɔɪnt sɪksti faɪv ˈdɑːlərz/","2000 件单价 1.65 美元。","报价"],
+[14,"For 5,000 pieces, we can go down to 1.55.","/fər faɪv ˈθaʊznd ˈpiːsɪz, wi kən ɡoʊ daʊn tə wʌn pɔɪnt fɪfti faɪv/","5000 件可以降到 1.55。","报价"],
+[14,"If you order 10,000 pieces, we can give you a better price.","/ɪf ju ˈɔːrdər ten ˈθaʊznd ˈpiːsɪz, wi kən ɡɪv ju ə ˈbetər praɪs/","订一万件价格更好。","报价"],
+[14,"The more you order, the lower the price.","/ðə mɔːr ju ˈɔːrdər, ðə ˈloʊər ðə praɪs/","订得越多，价格越低。","报价"],
+[14,"This is our price list for different quantities.","/ðɪs ɪz aʊr praɪs lɪst fər ˈdɪfrənt ˈkwɑːntətiz/","这是不同数量的价格表。","报价"],
+[15,"FOB means we deliver the goods to the port.","/ˌef oʊ ˈbiː miːnz wi dɪˈlɪvər ðə ɡʊdz tə ðə pɔːrt/","FOB 是指我们把货送到港口。","报价"],
+[15,"CIF includes the freight and insurance.","/ˌsiː aɪ ˈef ɪnˈkluːdz ðə freɪt ənd ɪnˈʃʊrəns/","CIF 包含运费和保险。","报价"],
+[15,"EXW is the price at our factory.","/ˌiː eks ˈdʌbljuː ɪz ðə praɪs æt aʊr ˈfæktəri/","EXW 是工厂交货价。","报价"],
+[15,"Which terms do you prefer, FOB or CIF?","/wɪtʃ tɜːrmz də ju prɪˈfɜːr, ˌef oʊ ˈbiː ɔːr ˌsiː aɪ ˈef/","你要 FOB 还是 CIF？","报价"],
+[15,"For CIF, we need to add about 0.15 dollars per piece.","/fər ˌsiː aɪ ˈef, wi niːd tə æd əˈbaʊt ˈfɪftiːn sents pər piːs/","CIF 每件要加约 0.15 美元。","报价"],
+[16,"The sample lead time is 7 days.","/ðə ˈsæmpl liːd taɪm ɪz ˈsevn deɪz/","样品交期 7 天。","交期"],
+[16,"The sample is free, but you pay the courier.","/ðə ˈsæmpl ɪz friː, bət ju peɪ ðə ˈkʊriər/","样品免费，运费你付。","交期"],
+[16,"We will refund the sample cost in your first order.","/wi wɪl rɪˈfʌnd ðə ˈsæmpl kɔːst ɪn jɔːr fɜːrst ˈɔːrdər/","样品费在首单里退你。","交期"],
+[16,"Please send us your artwork in AI or PDF.","/pliːz send ʌs jɔːr ˈɑːrtwɜːrk ɪn ˌeɪ ˈaɪ ɔːr ˌpiː diː ˈef/","请发 AI 或 PDF 格式的图稿。","交期"],
+[16,"We can make a sample with your logo.","/wi kən meɪk ə ˈsæmpl wɪð jɔːr ˈloʊɡoʊ/","可以做带 logo 的样品。","交期"],
+[17,"Production takes 30 days after deposit.","/prəˈdʌkʃn teɪks ˈθɜːrti deɪz ˈæftər dɪˈpɑːzɪt/","收到定金后生产 30 天。","交期"],
+[17,"We can catch your delivery date.","/wi kən kætʃ jɔːr dɪˈlɪvəri deɪt/","我们能赶上你的交期。","交期"],
+[17,"Our monthly capacity is 200,000 pieces.","/aʊr ˈmʌnθli kəˈpæsəti ɪz tuː ˈhʌndrəd ˈθaʊznd ˈpiːsɪz/","月产能 20 万件。","交期"],
+[17,"We have two production lines.","/wi hæv tuː prəˈdʌkʃn laɪnz/","我们有两条生产线。","交期"],
+[17,"The peak season is from August to October.","/ðə piːk ˈsiːzn ɪz frəm ˈɔːɡəst tə ɑːkˈtoʊbər/","旺季是 8 月到 10 月。","交期"],
+[18,"That's a little too low for us.","/ðæts ə ˈlɪtl tuː loʊ fər ʌs/","这个价对我们来说有点低。","谈判"],
+[18,"Let me check and see what I can do.","/let mi tʃek ənd siː wʌt aɪ kən duː/","我看看能做点什么。","谈判"],
+[18,"We can't lower the price, but we can upgrade the material.","/wi kænt ˈloʊər ðə praɪs, bət wi kən ˈʌpɡreɪd ðə məˈtɪriəl/","价格降不了，但材质可以升级。","谈判"],
+[18,"Can we meet in the middle?","/kən wi miːt ɪn ðə ˈmɪdl/","我们各让一步好吗？","谈判"],
+[18,"This is our bottom price.","/ðɪs ɪz aʊr ˈbɑːtəm praɪs/","这是我们的底价。","谈判"],
+
+// ---- Week 4 · Day 19-24 展会全流程 ----
+[19,"Good morning. Are you here for the bag section?","/ɡʊd ˈmɔːrnɪŋ. ər ju hɪr fər ðə bæɡ ˈsekʃn/","早上好，你是来看箱包区的吗？","破冰"],
+[19,"What brings you to the fair this year?","/wʌt brɪŋz ju tə ðə fer ðɪs jɪr/","今年是什么让你来展会的？","破冰"],
+[19,"Have you found what you need so far?","/həv ju faʊnd wʌt ju niːd soʊ fɑːr/","到目前为止找到想要的了吗？","破冰"],
+[19,"We are in hall 8, booth B-12.","/wi ər ɪn hɔːl eɪt, buːθ ˌbiː ˈtwelv/","我们在 8 号馆 B-12 展位。","破冰"],
+[19,"Would you like some water?","/wʊd ju laɪk sʌm ˈwɔːtər/","要喝点水吗？","破冰"],
+[20,"Let me show you how strong it is.","/let mi ʃoʊ ju haʊ strɔːŋ ɪt ɪz/","我给你看看它有多结实。","产品"],
+[20,"You can pull it like this.","/ju kən pʊl ɪt laɪk ðɪs/","你可以这样拉。","产品"],
+[20,"Look at the stitching here.","/lʊk æt ðə ˈstɪtʃɪŋ hɪr/","看这里的车缝。","产品"],
+[20,"This is the inside pocket.","/ðɪs ɪz ði ˌɪnˈsaɪd ˈpɑːkɪt/","这是内袋。","产品"],
+[20,"The zipper is from a Japanese brand.","/ðə ˈzɪpər ɪz frəm ə ˌdʒæpəˈniːz brænd/","拉链是日本牌子。","产品"],
+[21,"This one is cheaper, but thinner.","/ðɪs wʌn ɪz ˈtʃiːpər, bət ˈθɪnər/","这款便宜，但更薄。","产品"],
+[21,"This one costs more, but lasts longer.","/ðɪs wʌn kɔːsts mɔːr, bət læsts ˈlɔːŋɡər/","这款贵些，但更耐用。","产品"],
+[21,"It depends on your budget.","/ɪt dɪˈpendz ɑːn jɔːr ˈbʌdʒɪt/","这取决于你的预算。","产品"],
+[21,"Which one do you prefer?","/wɪtʃ wʌn də ju prɪˈfɜːr/","你更喜欢哪一款？","产品"],
+[21,"I recommend this one for promotion use.","/aɪ ˌrekəˈmend ðɪs wʌn fər prəˈmoʊʃn juːs/","促销用我推荐这一款。","产品"],
+[22,"We can start with a trial order.","/wi kən stɑːrt wɪð ə ˈtraɪəl ˈɔːrdər/","我们可以先做试单。","成交"],
+[22,"A trial order of 500 pieces is fine.","/ə ˈtraɪəl ˈɔːrdər əv faɪv ˈhʌndrəd ˈpiːsɪz ɪz faɪn/","500 件的试单可以。","成交"],
+[22,"We can ship it in 25 days.","/wi kən ʃɪp ɪt ɪn ˈtwenti faɪv deɪz/","25 天能出货。","成交"],
+[22,"I'll prepare the PI tonight.","/aɪl prɪˈper ðə ˌpiː ˈaɪ təˈnaɪt/","我今晚做形式发票。","成交"],
+[22,"You can pay the deposit after you confirm.","/ju kən peɪ ðə dɪˈpɑːzɪt ˈæftər ju kənˈfɜːrm/","确认后再付定金。","成交"],
+[23,"I'll send you the photos of the sample.","/aɪl send ju ðə ˈfoʊtoʊz əv ðə ˈsæmpl/","我把样品照片发你。","跟进"],
+[23,"Please check your inbox, I just sent it.","/pliːz tʃek jɔːr ˈɪnbɑːks, aɪ dʒʌst sent ɪt/","请查收邮件，我刚发。","跟进"],
+[23,"I'll follow up by email next week.","/aɪl ˈfɑːloʊ ʌp baɪ ˈiːmeɪl nekst wiːk/","下周我邮件跟进。","跟进"],
+[23,"Can we have a video call on Friday?","/kən wi hæv ə ˈvɪdioʊ kɔːl ɑːn ˈfraɪdeɪ/","周五能开个视频会吗？","跟进"],
+[23,"Let me know your decision by the end of this month.","/let mi noʊ jɔːr dɪˈsɪʒn baɪ ði end əv ðɪs mʌnθ/","月底前告诉我你的决定。","跟进"],
+[24,"Thank you for your time.","/θæŋk ju fər jɔːr taɪm/","谢谢你的时间。","收尾"],
+[24,"It was a pleasure meeting you.","/ɪt wəz ə ˈpleʒər ˈmiːtɪŋ ju/","很高兴认识你。","收尾"],
+[24,"Please say hello to your team for me.","/pliːz seɪ həˈloʊ tə jɔːr tiːm fər mi/","请代我向你们团队问好。","收尾"],
+[24,"I hope we can work together.","/aɪ hoʊp wi kən wɜːrk təˈɡeðər/","希望我们能合作。","收尾"],
+[24,"Enjoy the rest of the show.","/ɪnˈdʒɔɪ ðə rest əv ðə ʃoʊ/","祝你接下来的展会顺利。","收尾"]
+);
+
+/* 第 5–6 周：工艺与生产 / 付款与合同 */
+RAW.push(
+// ---- Week 5 · Day 25-30 工艺、打样与大货 ----
+[25,"We can print up to six colors.","/wi kən prɪnt ʌp tə sɪks ˈkʌlərz/","最多可以印六个颜色。","工艺"],
+[25,"The setup cost is 50 dollars per color.","/ðə ˈsetʌp kɔːst ɪz ˈfɪfti ˈdɑːlərz pər ˈkʌlər/","每个颜色的版费 50 美元。","工艺"],
+[25,"We need high resolution artwork, 300 dpi.","/wi niːd haɪ ˌrezəˈluːʃn ˈɑːrtwɜːrk, ˈθriː ˈhʌndrəd ˌdiː piː ˈaɪ/","图稿要高清，300 dpi。","工艺"],
+[25,"Pantone color is available.","/ˈpæntoʊn ˈkʌlər ɪz əˈveɪləbl/","可以用潘通色。","工艺"],
+[25,"The printing will not fade after washing.","/ðə ˈprɪntɪŋ wɪl nɑːt feɪd ˈæftər ˈwɑːʃɪŋ/","洗过也不掉色。","工艺"],
+[26,"We can add a metal ring.","/wi kən æd ə ˈmetl rɪŋ/","可以加金属环。","工艺"],
+[26,"We can do a leather patch.","/wi kən duː ə ˈleðər pætʃ/","可以做皮标。","工艺"],
+[26,"We can add a zipper pocket inside.","/wi kən æd ə ˈzɪpər ˈpɑːkɪt ˌɪnˈsaɪd/","可以加内拉链袋。","工艺"],
+[26,"We can laminate the inside.","/wi kən ˈlæmɪneɪt ði ˌɪnˈsaɪd/","内面可以覆膜。","工艺"],
+[26,"We can do a puff print.","/wi kən duː ə pʌf prɪnt/","可以做发泡印。","工艺"],
+[27,"Here is the sample schedule.","/hɪr ɪz ðə ˈsæmpl ˈskedʒuːl/","这是打样时间表。","交期"],
+[27,"We will send the pre-production sample by Friday.","/wi wɪl send ðə ˌpriː prəˈdʌkʃn ˈsæmpl baɪ ˈfraɪdeɪ/","周五前寄出产前样。","交期"],
+[27,"Please confirm the sample before mass production.","/pliːz kənˈfɜːrm ðə ˈsæmpl bɪˈfɔːr mæs prəˈdʌkʃn/","量产前请确认样品。","交期"],
+[27,"Any change after confirmation will cost extra.","/ˈeni tʃeɪndʒ ˈæftər ˌkɑːnfərˈmeɪʃn wɪl kɔːst ˈekstrə/","确认后再改要另外收费。","交期"],
+[27,"We keep the sample for future orders.","/wi kiːp ðə ˈsæmpl fər ˈfjuːtʃər ˈɔːrdərz/","样品我们留底，供后续订单用。","交期"],
+[28,"The material is in stock.","/ðə məˈtɪriəl ɪz ɪn stɑːk/","面料有现货。","生产"],
+[28,"We will start production next Monday.","/wi wɪl stɑːrt prəˈdʌkʃn nekst ˈmʌndeɪ/","下周一开工。","生产"],
+[28,"We will send you photos every week.","/wi wɪl send ju ˈfoʊtoʊz ˈevri wiːk/","每周给你发照片。","生产"],
+[28,"The goods will be ready in 30 days.","/ðə ɡʊdz wɪl bi ˈredi ɪn ˈθɜːrti deɪz/","货 30 天内做好。","生产"],
+[28,"We will book the container after your confirmation.","/wi wɪl bʊk ðə kənˈteɪnər ˈæftər jɔːr ˌkɑːnfərˈmeɪʃn/","你确认后我们订柜。","生产"],
+[29,"You can send a third-party inspector.","/ju kən send ə ˌθɜːrd ˈpɑːrti ɪnˈspektər/","你可以派第三方验货。","质量"],
+[29,"We welcome the inspection.","/wi ˈwelkəm ði ɪnˈspekʃn/","我们欢迎验货。","质量"],
+[29,"The AQL standard is 2.5.","/ði ˌeɪ kjuː ˈel ˈstændərd ɪz tuː pɔɪnt faɪv/","AQL 标准是 2.5。","质量"],
+[29,"We will rework any defective pieces.","/wi wɪl ˌriːˈwɜːrk ˈeni dɪˈfektɪv ˈpiːsɪz/","有次品我们返工。","质量"],
+[29,"Our defect rate is below 1%.","/aʊr dɪˈfekt reɪt ɪz bɪˈloʊ wʌn pərˈsent/","不良率低于 1%。","质量"],
+[30,"We will load the container on the 15th.","/wi wɪl loʊd ðə kənˈteɪnər ɑːn ðə ˈfɪftiːnθ/","15 号装柜。","物流"],
+[30,"The carton marks will follow your instruction.","/ðə ˈkɑːrtn mɑːrks wɪl ˈfɑːloʊ jɔːr ɪnˈstrʌkʃn/","箱唛按你的要求。","物流"],
+[30,"Each carton has 50 pieces.","/iːtʃ ˈkɑːrtn hæz ˈfɪfti ˈpiːsɪz/","每箱 50 件。","物流"],
+[30,"The total volume is 28 cubic meters.","/ðə ˈtoʊtl ˈvɑːljuːm ɪz ˈtwenti eɪt ˈkjuːbɪk ˈmiːtərz/","总体积 28 立方。","物流"],
+[30,"We will send you the loading photos.","/wi wɪl send ju ðə ˈloʊdɪŋ ˈfoʊtoʊz/","装柜照片发你。","物流"],
+
+// ---- Week 6 · Day 31-36 付款与合同 ----
+[31,"We accept T/T, 30% deposit, 70% before shipment.","/wi əkˈsept ˌtiːˈtiː, ˈθɜːrti pərˈsent dɪˈpɑːzɪt, ˈsevnti pərˈsent bɪˈfɔːr ˈʃɪpmənt/","我们接受电汇，30% 定金，70% 发货前付。","付款"],
+[31,"We also accept L/C at sight.","/wi ˈɔːlsoʊ əkˈsept ˌel ˈsiː æt saɪt/","我们也接受即期信用证。","付款"],
+[31,"The deposit should be paid after the PI is signed.","/ðə dɪˈpɑːzɪt ʃʊd bi peɪd ˈæftər ðə ˌpiː ˈaɪ ɪz saɪnd/","形式发票签回后付定金。","付款"],
+[31,"The balance should be paid before we release the B/L.","/ðə ˈbæləns ʃʊd bi peɪd bɪˈfɔːr wi rɪˈliːs ðə ˌbiː ˈel/","尾款在放提单前付。","付款"],
+[31,"We can accept PayPal for samples only.","/wi kən əkˈsept ˈpeɪpæl fər ˈsæmplz ˈoʊnli/","PayPal 只收样品费。","付款"],
+[32,"Here is our proforma invoice.","/hɪr ɪz aʊr proʊˈfɔːrmə ˈɪnvɔɪs/","这是形式发票。","付款"],
+[32,"Please sign and return it.","/pliːz saɪn ənd rɪˈtɜːrn ɪt/","请签字回传。","付款"],
+[32,"The bank information is on the PI.","/ðə bæŋk ˌɪnfərˈmeɪʃn ɪz ɑːn ðə ˌpiː ˈaɪ/","银行信息在 PI 上。","付款"],
+[32,"We will send you the commercial invoice and packing list.","/wi wɪl send ju ðə kəˈmɜːrʃl ˈɪnvɔɪs ənd ˈpækɪŋ lɪst/","我们会发商业发票和装箱单。","付款"],
+[32,"The B/L will be ready in three days.","/ðə ˌbiː ˈel wɪl bi ˈredi ɪn θriː deɪz/","提单三天后出。","付款"],
+[33,"Please check the contract and confirm.","/pliːz tʃek ðə ˈkɑːntrækt ənd kənˈfɜːrm/","请看下合同并确认。","付款"],
+[33,"The price is fixed for 30 days.","/ðə praɪs ɪz fɪkst fər ˈθɜːrti deɪz/","价格 30 天内锁定。","付款"],
+[33,"We need your company name and address.","/wi niːd jɔːr ˈkʌmpəni neɪm ənd əˈdres/","需要你的公司名和地址。","付款"],
+[33,"The delivery term is FOB Ningbo.","/ðə dɪˈlɪvəri tɜːrm ɪz ˌef oʊ ˈbiː ˈnɪŋboʊ/","交货条款是宁波 FOB。","付款"],
+[33,"Both parties should sign and stamp.","/boʊθ ˈpɑːrtiz ʃʊd saɪn ənd stæmp/","双方都要签字盖章。","付款"],
+[34,"The deposit has not arrived yet.","/ðə dɪˈpɑːzɪt həz nɑːt əˈraɪvd jet/","定金还没到账。","付款"],
+[34,"Could you send me the bank slip?","/kʊd ju send mi ðə bæŋk slɪp/","能发我银行回单吗？","付款"],
+[34,"We will start production as soon as we receive it.","/wi wɪl stɑːrt prəˈdʌkʃn əz suːn əz wi rɪˈsiːv ɪt/","一收到就安排生产。","付款"],
+[34,"The balance is due before shipment.","/ðə ˈbæləns ɪz duː bɪˈfɔːr ˈʃɪpmənt/","尾款发货前到期。","付款"],
+[34,"Please arrange the payment this week.","/pliːz əˈreɪndʒ ðə ˈpeɪmənt ðɪs wiːk/","这周请安排付款。","付款"],
+[35,"The raw material price has gone up 8%.","/ðə rɔː məˈtɪriəl praɪs həz ɡɔːn ʌp eɪt pərˈsent/","原材料涨了 8%。","谈判"],
+[35,"We have to adjust the price from next month.","/wi hæv tə əˈdʒʌst ðə praɪs frəm nekst mʌnθ/","下个月起要调价。","谈判"],
+[35,"The exchange rate is changing fast.","/ði ɪksˈtʃeɪndʒ reɪt ɪz ˈtʃeɪndʒɪŋ fæst/","汇率变化很快。","谈判"],
+[35,"We can hold the old price for this order.","/wi kən hoʊld ði oʊld praɪs fər ðɪs ˈɔːrdər/","这一单可以维持老价格。","谈判"],
+[35,"Please confirm before the end of the month.","/pliːz kənˈfɜːrm bɪˈfɔːr ði end əv ðə mʌnθ/","月底前确认。","谈判"],
+[36,"We can't accept 100% payment after delivery.","/wi kænt əkˈsept wʌn ˈhʌndrəd pərˈsent ˈpeɪmənt ˈæftər dɪˈlɪvəri/","我们不能接受货到全付。","付款"],
+[36,"The freight is not included in our price.","/ðə freɪt ɪz nɑːt ɪnˈkluːdɪd ɪn aʊr praɪs/","我们的价格不含运费。","付款"],
+[36,"The insurance is for your account under FOB.","/ði ɪnˈʃʊrəns ɪz fər jɔːr əˈkaʊnt ˈʌndər ˌef oʊ ˈbiː/","FOB 下保险由你承担。","付款"],
+[36,"We suggest you buy cargo insurance.","/wi səˈdʒest ju baɪ ˈkɑːrɡoʊ ɪnˈʃʊrəns/","建议你买货物保险。","付款"],
+[36,"Please note the deadline for the L/C.","/pliːz noʊt ðə ˈdedlaɪn fər ðə ˌel ˈsiː/","注意信用证的截止期。","付款"]
+);
+
+/* 第 7–8 周：物流与交付 / 询盘与客户开发 */
+RAW.push(
+// ---- Week 7 · Day 37-42 物流与交付 ----
+[37,"The production lead time is 30 days.","/ðə prəˈdʌkʃn liːd taɪm ɪz ˈθɜːrti deɪz/","生产周期 30 天。","交期"],
+[37,"We need 5 more days because of the printing.","/wi niːd faɪv mɔːr deɪz bɪˈkɔːz əv ðə ˈprɪntɪŋ/","因为印刷要多 5 天。","交期"],
+[37,"The Chinese New Year holiday will delay production.","/ðə ˌtʃaɪˈniːz nuː jɪr ˈhɑːlədeɪ wɪl dɪˈleɪ prəˈdʌkʃn/","春节假期会影响生产。","交期"],
+[37,"We will try our best to catch your schedule.","/wi wɪl traɪ aʊr best tə kætʃ jɔːr ˈskedʒuːl/","我们尽力赶上你的时间。","交期"],
+[37,"The earliest shipment is the 20th of March.","/ði ˈɜːrliɪst ˈʃɪpmənt ɪz ðə ˈtwentiəθ əv mɑːrtʃ/","最早 3 月 20 号出货。","交期"],
+[38,"We suggest sea freight, it's cheaper.","/wi səˈdʒest siː freɪt, ɪts ˈtʃiːpər/","建议走海运，便宜。","物流"],
+[38,"Air freight is faster but more expensive.","/er freɪt ɪz ˈfæstər bət mɔːr ɪkˈspensɪv/","空运快但贵。","物流"],
+[38,"For small orders, we can use express.","/fər smɔːl ˈɔːrdərz, wi kən juːz ɪkˈspres/","小单可以走快递。","物流"],
+[38,"The shipping time to Hamburg is about 30 days.","/ðə ˈʃɪpɪŋ taɪm tə ˈhæmbɜːrɡ ɪz əˈbaʊt ˈθɜːrti deɪz/","到汉堡海运约 30 天。","物流"],
+[38,"The forwarder will pick up the goods at our factory.","/ðə ˈfɔːrwərdər wɪl pɪk ʌp ðə ɡʊdz æt aʊr ˈfæktəri/","货代会到工厂提货。","物流"],
+[39,"Our forwarder can handle the booking.","/aʊr ˈfɔːrwərdər kən ˈhændl ðə ˈbʊkɪŋ/","我们的货代可以订舱。","物流"],
+[39,"You can also use your own forwarder.","/ju kən ˈɔːlsoʊ juːz jɔːr oʊn ˈfɔːrwərdər/","你也可以用你自己的货代。","物流"],
+[39,"The B/L will be issued after shipment.","/ðə ˌbiː ˈel wɪl bi ˈɪʃuːd ˈæftər ˈʃɪpmənt/","提单在开船后签发。","物流"],
+[39,"We can send you the telex release.","/wi kən send ju ðə ˈteleks rɪˈliːs/","可以给你电放。","物流"],
+[39,"Please confirm the consignee information.","/pliːz kənˈfɜːrm ðə ˌkɑːnsaɪˈniː ˌɪnfərˈmeɪʃn/","请确认收货人信息。","物流"],
+[40,"We will provide the certificate of origin.","/wi wɪl prəˈvaɪd ðə sərˈtɪfɪkət əv ˈɔːrɪdʒɪn/","我们提供原产地证。","物流"],
+[40,"The HS code for this item is 4202.","/ði ˌeɪtʃ ˈes koʊd fər ðɪs ˈaɪtəm ɪz ˈfɔːrti tuː oʊ tuː/","这个产品的海关编码是 4202。","物流"],
+[40,"Do you need a health certificate?","/də ju niːd ə helθ sərˈtɪfɪkət/","你需要健康证吗？","物流"],
+[40,"The customs may ask for the invoice.","/ðə ˈkʌstəmz meɪ æsk fər ði ˈɪnvɔɪs/","海关可能会要发票。","物流"],
+[40,"Please make sure the documents match.","/pliːz meɪk ʃʊr ðə ˈdɑːkjumənts mætʃ/","请确保单据一致。","物流"],
+[41,"The goods arrived at the port yesterday.","/ðə ɡʊdz əˈraɪvd æt ðə pɔːrt ˈjestərdeɪ/","货昨天到港了。","物流"],
+[41,"The container was delayed by the typhoon.","/ðə kənˈteɪnər wəz dɪˈleɪd baɪ ðə taɪˈfuːn/","柜子因台风延误。","物流"],
+[41,"We are sorry for the delay.","/wi ər ˈsɑːri fər ðə dɪˈleɪ/","很抱歉延误了。","物流"],
+[41,"We will send you the new schedule.","/wi wɪl send ju ðə nuː ˈskedʒuːl/","新的时间表发你。","物流"],
+[41,"We are following up with the shipping line.","/wi ər ˈfɑːloʊɪŋ ʌp wɪð ðə ˈʃɪpɪŋ laɪn/","我们在跟船公司跟进。","物流"],
+[42,"Which shipping term do you prefer?","/wɪtʃ ˈʃɪpɪŋ tɜːrm də ju prɪˈfɜːr/","你要哪种运输方式？","物流"],
+[42,"Let me send you the shipping cost.","/let mi send ju ðə ˈʃɪpɪŋ kɔːst/","我把运费发你。","物流"],
+[42,"The total weight is 1,200 kilograms.","/ðə ˈtoʊtl weɪt ɪz wʌn ˈθaʊznd tuː ˈhʌndrəd ˈkɪləɡræmz/","总重 1200 公斤。","物流"],
+[42,"We can ship it in two lots.","/wi kən ʃɪp ɪt ɪn tuː lɑːts/","可以分两批出。","物流"],
+[42,"Please confirm the delivery address.","/pliːz kənˈfɜːrm ðə dɪˈlɪvəri əˈdres/","请确认收货地址。","物流"],
+
+// ---- Week 8 · Day 43-48 询盘与客户开发 ----
+[43,"Thank you for your inquiry.","/θæŋk ju fər jɔːr ɪnˈkwaɪəri/","感谢你的询盘。","询盘"],
+[43,"We are glad to receive your message.","/wi ər ɡlæd tə rɪˈsiːv jɔːr ˈmesɪdʒ/","很高兴收到你的消息。","询盘"],
+[43,"We can supply this item.","/wi kən səˈplaɪ ðɪs ˈaɪtəm/","这款我们能供。","询盘"],
+[43,"Please find our quotation attached.","/pliːz faɪnd aʊr kwoʊˈteɪʃn əˈtætʃt/","报价见附件。","询盘"],
+[43,"We will reply within 24 hours.","/wi wɪl rɪˈplaɪ wɪˈðɪn ˈtwenti fɔːr ˈaʊərz/","我们 24 小时内回复。","询盘"],
+[44,"Could you tell me the quantity you need?","/kʊd ju tel mi ðə ˈkwɑːntəti ju niːd/","能告诉我你需要的数量吗？","询盘"],
+[44,"Do you have a logo file?","/də ju hæv ə ˈloʊɡoʊ faɪl/","你有 logo 文件吗？","询盘"],
+[44,"What is your target market?","/wʌt ɪz jɔːr ˈtɑːrɡɪt ˈmɑːrkɪt/","你的目标市场是哪里？","询盘"],
+[44,"Do you need a custom size?","/də ju niːd ə ˈkʌstəm saɪz/","需要定制尺寸吗？","询盘"],
+[44,"Please send us the artwork.","/pliːz send ʌs ði ˈɑːrtwɜːrk/","请把图稿发我们。","询盘"],
+[45,"Please find the price list attached.","/pliːz faɪnd ðə praɪs lɪst əˈtætʃt/","价格表见附件。","询盘"],
+[45,"The price includes the printing cost.","/ðə praɪs ɪnˈkluːdz ðə ˈprɪntɪŋ kɔːst/","价格含印刷费。","询盘"],
+[45,"The validity is 30 days.","/ðə vəˈlɪdəti ɪz ˈθɜːrti deɪz/","有效期 30 天。","询盘"],
+[45,"We can ship within 25 days after deposit.","/wi kən ʃɪp wɪˈðɪn ˈtwenti faɪv deɪz ˈæftər dɪˈpɑːzɪt/","收定金后 25 天内出货。","询盘"],
+[45,"Please let us know if you need samples.","/pliːz let ʌs noʊ ɪf ju niːd ˈsæmplz/","需要样品请告诉我们。","询盘"],
+[46,"Just following up on my last email.","/dʒʌst ˈfɑːloʊɪŋ ʌp ɑːn maɪ læst ˈiːmeɪl/","跟进一下我上一封邮件。","跟进"],
+[46,"Have you had a chance to check the quotation?","/həv ju hæd ə tʃæns tə tʃek ðə kwoʊˈteɪʃn/","你看过报价了吗？","跟进"],
+[46,"Please let me know if the price works for you.","/pliːz let mi noʊ ɪf ðə praɪs wɜːrks fər ju/","价格能接受的话告我一声。","跟进"],
+[46,"I can send you more photos if you need.","/aɪ kən send ju mɔːr ˈfoʊtoʊz ɪf ju niːd/","需要的话我再发些照片。","跟进"],
+[46,"We are ready to start when you are.","/wi ər ˈredi tə stɑːrt wen ju ɑːr/","你准备好我们就开工。","跟进"],
+[47,"What kind of business are you in?","/wʌt kaɪnd əv ˈbɪznəs ər ju ɪn/","你是做哪一行的？","背调"],
+[47,"Are you a trading company or a brand?","/ər ju ə ˈtreɪdɪŋ ˈkʌmpəni ɔːr ə brænd/","你是贸易公司还是品牌方？","背调"],
+[47,"How many stores do you have?","/haʊ ˈmeni stɔːrz də ju hæv/","你有多少家门店？","背调"],
+[47,"Which platforms do you sell on?","/wɪtʃ ˈplætfɔːrmz də ju sel ɑːn/","你在哪些平台销售？","背调"],
+[47,"We can sign an NDA if you need.","/wi kən saɪn ən ˌen diː ˈeɪ ɪf ju niːd/","需要的话我们可以签保密协议。","背调"],
+[48,"Our store has been on Alibaba for 8 years.","/aʊr stɔːr həz bɪn ɑːn ˈælɪbɑːbə fər eɪt jɪrz/","我们阿里店铺开了 8 年。","线上"],
+[48,"We are a gold supplier.","/wi ər ə ɡoʊld səˈplaɪər/","我们是金牌供应商。","线上"],
+[48,"You can place the order online.","/ju kən pleɪs ði ˈɔːrdər ɑːnˈlaɪn/","你可以在线下单。","线上"],
+[48,"The trade assurance covers your payment.","/ðə treɪd əˈʃʊrəns ˈkʌvərz jɔːr ˈpeɪmənt/","信保覆盖你的付款。","线上"],
+[48,"We can do OEM and ODM.","/wi kən duː ˌoʊ iː ˈem ənd ˌoʊ diː ˈem/","我们可以做代工和设计代工。","线上"]
+);
+
+/* 第 9–10 周：价格谈判 / 视频会议与验厂 */
+RAW.push(
+// ---- Week 9 · Day 49-54 谈判 ----
+[49,"Your price is higher than another supplier.","/jɔːr praɪs ɪz ˈhaɪər ðæn əˈnʌðər səˈplaɪər/","你的价比另一家供应商高。","谈判"],
+[49,"I understand, but our quality is different.","/aɪ ˌʌndərˈstænd, bət aʊr ˈkwɑːləti ɪz ˈdɪfrənt/","我理解，但我们的质量不一样。","谈判"],
+[49,"Let me explain what is included in our price.","/let mi ɪkˈspleɪn wʌt ɪz ɪnˈkluːdɪd ɪn aʊr praɪs/","我解释一下我们的价格含什么。","谈判"],
+[49,"We use thicker canvas, 12 ounce not 8.","/wi juːz ˈθɪkər ˈkænvəs, twelv aʊns nɑːt eɪt/","我们用更厚的布，12 盎司不是 8 盎司。","谈判"],
+[49,"You get what you pay for.","/ju ɡet wʌt ju peɪ fɔːr/","一分钱一分货。","谈判"],
+[50,"If you can increase to 3,000 pieces, I can give 4%.","/ɪf ju kən ɪnˈkriːs tə ˈθriː ˈθaʊznd ˈpiːsɪz, aɪ kən ɡɪv fɔːr pərˈsent/","如果能加到 3000 件，我给 4%。","谈判"],
+[50,"I can give you 2% if you pay 50% deposit.","/aɪ kən ɡɪv ju tuː pərˈsent ɪf ju peɪ ˈfɪfti pərˈsent dɪˈpɑːzɪt/","付 50% 定金我可以给 2%。","谈判"],
+[50,"We can share the mould cost.","/wi kən ʃer ðə moʊld kɔːst/","模具费可以分摊。","谈判"],
+[50,"I can offer free printing for the first order.","/aɪ kən ˈɔːfər friː ˈprɪntɪŋ fər ðə fɜːrst ˈɔːrdər/","首单可以免印刷费。","谈判"],
+[50,"This is the best I can do.","/ðɪs ɪz ðə best aɪ kən duː/","这是我能给的最好条件。","谈判"],
+[51,"Can you share their quotation?","/kən ju ʃer ðer kwoʊˈteɪʃn/","能把他们的报价给我看吗？","谈判"],
+[51,"I will check if we can match it.","/aɪ wɪl tʃek ɪf wi kən mætʃ ɪt/","我看看能不能做到这个价。","谈判"],
+[51,"We can't go that low, but we can add value.","/wi kænt ɡoʊ ðæt loʊ, bət wi kən æd ˈvæljuː/","做不到那么低，但我们可以加值。","谈判"],
+[51,"We can give you a longer warranty.","/wi kən ɡɪv ju ə ˈlɔːŋɡər ˈwɔːrənti/","我们可以给更长质保。","谈判"],
+[51,"Let's find a solution together.","/lets faɪnd ə səˈluːʃn təˈɡeðər/","我们一起想办法。","谈判"],
+[52,"Let's take a break and think about it.","/lets teɪk ə breɪk ənd θɪŋk əˈbaʊt ɪt/","我们休息一下再想。","谈判"],
+[52,"What is the most important for you, price or delivery?","/wʌt ɪz ðə moʊst ɪmˈpɔːrtənt fər ju, praɪs ɔːr dɪˈlɪvəri/","对你来说价格和交期哪个更重要？","谈判"],
+[52,"Maybe we can change the packing to save cost.","/ˈmeɪbi wi kən tʃeɪndʒ ðə ˈpækɪŋ tə seɪv kɔːst/","也许换包装能省成本。","谈判"],
+[52,"We can do a simpler handle.","/wi kən duː ə ˈsɪmplər ˈhændl/","提手可以做简单一点。","谈判"],
+[52,"Let me talk to my boss.","/let mi tɔːk tə maɪ bɔːs/","我跟老板谈一下。","谈判"],
+[53,"Let's confirm the order.","/lets kənˈfɜːrm ði ˈɔːrdər/","那我们确认订单。","成交"],
+[53,"I will send you the PI now.","/aɪ wɪl send ju ðə ˌpiː ˈaɪ naʊ/","我现在发你 PI。","成交"],
+[53,"Please pay the deposit within 5 days.","/pliːz peɪ ðə dɪˈpɑːzɪt wɪˈðɪn faɪv deɪz/","5 天内付定金。","成交"],
+[53,"We will start production once we receive it.","/wi wɪl stɑːrt prəˈdʌkʃn wʌns wi rɪˈsiːv ɪt/","收到就开工。","成交"],
+[53,"Thank you for your trust.","/θæŋk ju fər jɔːr trʌst/","谢谢你的信任。","成交"],
+[54,"The cost has increased, but we didn't raise your price.","/ðə kɔːst həz ɪnˈkriːst, bət wi ˈdɪdnt reɪz jɔːr praɪs/","成本涨了，但我们没给你涨价。","谈判"],
+[54,"We can hold the price until June.","/wi kən hoʊld ðə praɪs ənˈtɪl dʒuːn/","价格可以维持到 6 月。","谈判"],
+[54,"For the next order, the price will be 3% higher.","/fər ðə nekst ˈɔːrdər, ðə praɪs wɪl bi θriː pərˈsent ˈhaɪər/","下一单价格会高 3%。","谈判"],
+[54,"We hope you understand.","/wi hoʊp ju ˌʌndərˈstænd/","希望你能理解。","谈判"],
+[54,"We value our long-term cooperation.","/wi ˈvæljuː aʊr ˌlɔːŋ ˈtɜːrm koʊˌɑːpəˈreɪʃn/","我们很重视长期合作。","谈判"],
+
+// ---- Week 10 · Day 55-60 视频会议与验厂 ----
+[55,"Can you hear me?","/kən ju hɪr mi/","能听到我说话吗？","会议"],
+[55,"Your screen is freezing.","/jɔːr skriːn ɪz ˈfriːzɪŋ/","你的画面卡住了。","会议"],
+[55,"Let me share my screen.","/let mi ʃer maɪ skriːn/","我共享一下屏幕。","会议"],
+[55,"Can everyone see the sample?","/kən ˈevriwʌn siː ðə ˈsæmpl/","大家能看到样品吗？","会议"],
+[55,"Let's start with the price.","/lets stɑːrt wɪð ðə praɪs/","我们从价格开始。","会议"],
+[56,"Sorry, I didn't catch that.","/ˈsɑːri, aɪ ˈdɪdnt kætʃ ðæt/","抱歉，我没听清。","会议"],
+[56,"Could you repeat the last point?","/kʊd ju rɪˈpiːt ðə læst pɔɪnt/","能重复一下最后一点吗？","会议"],
+[56,"Let me show you the production line.","/let mi ʃoʊ ju ðə prəˈdʌkʃn laɪn/","我带你看看生产线。","会议"],
+[56,"This is our cutting room.","/ðɪs ɪz aʊr ˈkʌtɪŋ ruːm/","这是裁剪车间。","会议"],
+[56,"We have 80 workers.","/wi hæv ˈeɪti ˈwɜːrkərz/","我们有 80 个工人。","会议"],
+[57,"Welcome to our factory.","/ˈwelkəm tə aʊr ˈfæktəri/","欢迎来我们工厂。","验厂"],
+[57,"Please wear the helmet here.","/pliːz wer ðə ˈhelmɪt hɪr/","这里请戴安全帽。","验厂"],
+[57,"This is the material warehouse.","/ðɪs ɪz ðə məˈtɪriəl ˈwerhaʊs/","这是面料仓。","验厂"],
+[57,"We check the fabric before cutting.","/wi tʃek ðə ˈfæbrɪk bɪˈfɔːr ˈkʌtɪŋ/","裁剪前先验布。","验厂"],
+[57,"Our factory passed the BSCI audit.","/aʊr ˈfæktəri pæst ðə ˌbiː es siː ˈaɪ ˈɔːdɪt/","我们厂过了 BSCI 审核。","验厂"],
+[58,"Let's summarize what we agreed.","/lets ˈsʌməraɪz wʌt wi əˈɡriːd/","我们总结一下达成的共识。","会议"],
+[58,"I will send the minutes by email.","/aɪ wɪl send ðə ˈmɪnɪts baɪ ˈiːmeɪl/","我把会议纪要邮件发你。","会议"],
+[58,"Please confirm by reply.","/pliːz kənˈfɜːrm baɪ rɪˈplaɪ/","请回复确认。","会议"],
+[58,"Let's meet again next month.","/lets miːt əˈɡen nekst mʌnθ/","下个月再碰一次。","会议"],
+[58,"Thank you for your time today.","/θæŋk ju fər jɔːr taɪm təˈdeɪ/","谢谢今天的时间。","会议"],
+[59,"Can you send us the tech pack?","/kən ju send ʌs ðə tek pæk/","能发我们技术资料包吗？","技术"],
+[59,"We need the measurement chart.","/wi niːd ðə ˈmeʒərmənt tʃɑːrt/","我们需要尺寸表。","技术"],
+[59,"Which part do you want to change?","/wɪtʃ pɑːrt də ju wɑːnt tə tʃeɪndʒ/","你想改哪个部位？","技术"],
+[59,"We can adjust the pocket position.","/wi kən əˈdʒʌst ðə ˈpɑːkɪt pəˈzɪʃn/","口袋位置可以调。","技术"],
+[59,"Please mark the changes on the drawing.","/pliːz mɑːrk ðə ˈtʃeɪndʒɪz ɑːn ðə ˈdrɔːɪŋ/","请在图纸上标出修改。","技术"],
+[60,"What is your biggest concern?","/wʌt ɪz jɔːr ˈbɪɡɪst kənˈsɜːrn/","你最担心的是什么？","会议"],
+[60,"Let me explain our process step by step.","/let mi ɪkˈspleɪn aʊr ˈprɑːses step baɪ step/","我一步步解释我们的流程。","会议"],
+[60,"We have done this for many brands.","/wi həv dʌn ðɪs fər ˈmeni brændz/","我们给很多品牌做过。","会议"],
+[60,"I am confident we can do it.","/aɪ æm ˈkɑːnfɪdənt wi kən duː ɪt/","我有信心能做。","会议"],
+[60,"Let's move forward.","/lets muːv ˈfɔːrwərd/","我们往下推进吧。","会议"]
+);
+
+/* 第 11–12 周：闲聊与关系 / 文化差异与禁忌 */
+RAW.push(
+// ---- Week 11 · Day 61-66 闲聊与关系 ----
+[61,"How was your flight?","/haʊ wəz jɔːr flaɪt/","航班还顺利吗？","闲聊"],
+[61,"Is this your first time in China?","/ɪz ðɪs jɔːr fɜːrst taɪm ɪn ˈtʃaɪnə/","这是你第一次来中国吗？","闲聊"],
+[61,"How do you like the food here?","/haʊ də ju laɪk ðə fuːd hɪr/","你觉得这里的菜怎么样？","闲聊"],
+[61,"Where are you staying?","/wer ər ju ˈsteɪɪŋ/","你住哪个酒店？","闲聊"],
+[61,"How long will you stay?","/haʊ lɔːŋ wɪl ju steɪ/","你会待多久？","闲聊"],
+[62,"Which city are you from?","/wɪtʃ ˈsɪti ər ju frəm/","你来自哪个城市？","闲聊"],
+[62,"I have been to your country once.","/aɪ həv bɪn tə jɔːr ˈkʌntri wʌns/","我去过你们国家一次。","闲聊"],
+[62,"Your country is beautiful.","/jɔːr ˈkʌntri ɪz ˈbjuːtɪfl/","你们国家很美。","闲聊"],
+[62,"What's the weather like there now?","/wʌts ðə ˈweðər laɪk ðer naʊ/","那边现在天气怎么样？","闲聊"],
+[62,"I'd love to visit someday.","/aɪd lʌv tə ˈvɪzɪt ˈsʌmdeɪ/","有机会我想去看看。","闲聊"],
+[63,"Do you like Chinese food?","/də ju laɪk ˌtʃaɪˈniːz fuːd/","你喜欢中国菜吗？","闲聊"],
+[63,"This is a local dish, very fresh.","/ðɪs ɪz ə ˈloʊkl dɪʃ, ˈveri freʃ/","这是本地菜，很新鲜。","闲聊"],
+[63,"Would you like tea or coffee?","/wʊd ju laɪk tiː ɔːr ˈkɔːfi/","你喝茶还是咖啡？","闲聊"],
+[63,"Let's have dinner together tonight.","/lets hæv ˈdɪnər təˈɡeðər təˈnaɪt/","今晚一起吃饭吧。","闲聊"],
+[63,"I know a good restaurant nearby.","/aɪ noʊ ə ɡʊd ˈrestərɑːnt ˈnɪrbaɪ/","我知道附近有家不错的餐厅。","闲聊"],
+[64,"Do you have children?","/də ju hæv ˈtʃɪldrən/","你有孩子吗？","闲聊"],
+[64,"How old is your son?","/haʊ oʊld ɪz jɔːr sʌn/","你儿子多大了？","闲聊"],
+[64,"I have two kids.","/aɪ hæv tuː kɪdz/","我有两个孩子。","闲聊"],
+[64,"What do you do on weekends?","/wʌt də ju duː ɑːn ˈwiːkendz/","你周末做什么？","闲聊"],
+[64,"I like fishing and hiking.","/aɪ laɪk ˈfɪʃɪŋ ənd ˈhaɪkɪŋ/","我喜欢钓鱼和徒步。","闲聊"],
+[65,"What time is your flight tomorrow?","/wʌt taɪm ɪz jɔːr flaɪt təˈmɑːroʊ/","你明天几点的飞机？","闲聊"],
+[65,"Do you need a car to the airport?","/də ju niːd ə kɑːr tə ði ˈerpɔːrt/","需要车送你去机场吗？","闲聊"],
+[65,"I can pick you up at 8.","/aɪ kən pɪk ju ʌp æt eɪt/","我 8 点来接你。","闲聊"],
+[65,"Let me check the traffic.","/let mi tʃek ðə ˈtræfɪk/","我看下路况。","闲聊"],
+[65,"Have a safe trip home.","/hæv ə seɪf trɪp hoʊm/","一路平安。","闲聊"],
+[66,"It's always good to see you.","/ɪts ˈɔːlweɪz ɡʊd tə siː ju/","每次见到你都很高兴。","关系"],
+[66,"We have worked together for 5 years.","/wi həv wɜːrkt təˈɡeðər fər faɪv jɪrz/","我们合作五年了。","关系"],
+[66,"You are more than a customer to me.","/ju ər mɔːr ðæn ə ˈkʌstəmər tə mi/","你对我不只是客户。","关系"],
+[66,"Let's have a drink after the meeting.","/lets hæv ə drɪŋk ˈæftər ðə ˈmiːtɪŋ/","会后一起喝一杯。","关系"],
+[66,"Say hello to your family for me.","/seɪ həˈloʊ tə jɔːr ˈfæməli fər mi/","代我向你家人问好。","关系"],
+
+// ---- Week 12 · Day 67-72 文化差异与禁忌 ----
+[67,"In your culture, is it polite to ask that?","/ɪn jɔːr ˈkʌltʃər, ɪz ɪt pəˈlaɪt tə æsk ðæt/","在你们文化里，这样问礼貌吗？","文化"],
+[67,"I don't want to be rude.","/aɪ doʊnt wɑːnt tə bi ruːd/","我不想失礼。","文化"],
+[67,"Please tell me if I do something wrong.","/pliːz tel mi ɪf aɪ duː ˈsʌmθɪŋ rɔːŋ/","如果我做错了请告诉我。","文化"],
+[67,"We respect your custom.","/wi rɪˈspekt jɔːr ˈkʌstəm/","我们尊重你们的习俗。","文化"],
+[67,"Every country has its own way.","/ˈevri ˈkʌntri hæz ɪts oʊn weɪ/","每个国家都有自己的方式。","文化"],
+[68,"We will arrange the meeting after prayer time.","/wi wɪl əˈreɪndʒ ðə ˈmiːtɪŋ ˈæftər prer taɪm/","我们把会议安排在礼拜之后。","文化"],
+[68,"We don't serve alcohol at dinner.","/wi doʊnt sɜːrv ˈælkəhɔːl æt ˈdɪnər/","晚餐不提供酒。","文化"],
+[68,"Friday is a holiday here.","/ˈfraɪdeɪ ɪz ə ˈhɑːlədeɪ hɪr/","这里周五休息。","文化"],
+[68,"Ramadan will start next month.","/ˌrɑːməˈdɑːn wɪl stɑːrt nekst mʌnθ/","下个月开始斋月。","文化"],
+[68,"We will adjust the schedule for your holiday.","/wi wɪl əˈdʒʌst ðə ˈskedʒuːl fər jɔːr ˈhɑːlədeɪ/","我们会按你们的假期调整排期。","文化"],
+[69,"We keep everything in writing.","/wi kiːp ˈevriθɪŋ ɪn ˈraɪtɪŋ/","我们什么都写在邮件里。","文化"],
+[69,"We are direct, please don't mind.","/wi ər dəˈrekt, pliːz doʊnt maɪnd/","我们说话直接，请别介意。","文化"],
+[69,"Quality and compliance come first.","/ˈkwɑːləti ənd kəmˈplaɪəns kʌm fɜːrst/","质量和合规是第一位的。","文化"],
+[69,"We need the REACH certificate.","/wi niːd ðə riːtʃ sərˈtɪfɪkət/","我们需要 REACH 认证。","文化"],
+[69,"Small talk is fine, but let's be on time.","/smɔːl tɔːk ɪz faɪn, bət lets bi ɑːn taɪm/","闲聊可以，但要准时。","文化"],
+[70,"We prefer a gentle way of saying no.","/wi prɪˈfɜːr ə ˈdʒentl weɪ əv ˈseɪɪŋ noʊ/","我们拒绝人比较委婉。","文化"],
+[70,"Face matters in our culture.","/feɪs ˈmætərz ɪn aʊr ˈkʌltʃər/","在我们的文化里，面子很重要。","文化"],
+[70,"Let's discuss it over lunch.","/lets dɪˈskʌs ɪt ˈoʊvər lʌntʃ/","我们边吃边聊。","文化"],
+[70,"We usually decide together as a team.","/wi ˈjuːʒuəli dɪˈsaɪd təˈɡeðər əz ə tiːm/","我们通常团队一起决定。","文化"],
+[70,"Long-term relationship is important.","/ˌlɔːŋ ˈtɜːrm rɪˈleɪʃnʃɪp ɪz ɪmˈpɔːrtənt/","长期关系很重要。","文化"],
+[71,"We are flexible on the schedule.","/wi ər ˈfleksəbl ɑːn ðə ˈskedʒuːl/","时间上我们比较灵活。","文化"],
+[71,"Cash flow is a challenge here.","/kæʃ floʊ ɪz ə ˈtʃælɪndʒ hɪr/","这边的现金流是个难题。","文化"],
+[71,"We need smaller trial orders.","/wi niːd ˈsmɔːlər ˈtraɪəl ˈɔːrdərz/","我们需要更小的试单。","文化"],
+[71,"Please be patient with the documents.","/pliːz bi ˈpeɪʃnt wɪð ðə ˈdɑːkjumənts/","单据方面请多包涵。","文化"],
+[71,"Trust is built step by step.","/trʌst ɪz bɪlt step baɪ step/","信任要一步步建立。","文化"],
+[72,"Could you explain what you mean?","/kʊd ju ɪkˈspleɪn wʌt ju miːn/","能解释一下你的意思吗？","文化"],
+[72,"I respect your opinion.","/aɪ rɪˈspekt jɔːr əˈpɪnjən/","我尊重你的看法。","文化"],
+[72,"Let's find a way that works for both.","/lets faɪnd ə weɪ ðæt wɜːrks fər boʊθ/","找个双方都行的办法。","文化"],
+[72,"Culture is different, but business is the same.","/ˈkʌltʃər ɪz ˈdɪfrənt, bət ˈbɪznəs ɪz ðə seɪm/","文化不同，生意是一样的。","文化"],
+[72,"We learn from each other.","/wi lɜːrn frəm iːtʃ ˈʌðər/","我们互相学习。","文化"]
+);
+
+/* 第 13–14 周：投诉与售后 / 阿里国际站与线上 */
+RAW.push(
+// ---- Week 13 · Day 73-78 投诉与售后 ----
+[73,"I'm sorry to hear that.","/aɪm ˈsɑːri tə hɪr ðæt/","听到这个我很抱歉。","投诉"],
+[73,"Thank you for telling us.","/θæŋk ju fər ˈtelɪŋ ʌs/","谢谢你告诉我们。","投诉"],
+[73,"Let me check the photos you sent.","/let mi tʃek ðə ˈfoʊtoʊz ju sent/","我看一下你发的照片。","投诉"],
+[73,"Can you send me the order number?","/kən ju send mi ði ˈɔːrdər ˈnʌmbər/","能给我订单号吗？","投诉"],
+[73,"I will look into it right away.","/aɪ wɪl lʊk ˈɪntu ɪt raɪt əˈweɪ/","我马上查。","投诉"],
+[74,"We found the problem in the stitching.","/wi faʊnd ðə ˈprɑːbləm ɪn ðə ˈstɪtʃɪŋ/","问题出在车缝。","投诉"],
+[74,"It was our mistake in the packing.","/ɪt wəz aʊr mɪˈsteɪk ɪn ðə ˈpækɪŋ/","是我们包装上的失误。","投诉"],
+[74,"The goods were damaged during shipping.","/ðə ɡʊdz wər ˈdæmɪdʒd ˈdʊrɪŋ ˈʃɪpɪŋ/","货是运输中损坏的。","投诉"],
+[74,"We have checked the production record.","/wi həv tʃekt ðə prəˈdʌkʃn ˈrekərd/","我们查过生产记录。","投诉"],
+[74,"We accept the responsibility.","/wi əkˈsept ðə rɪˌspɑːnsəˈbɪləti/","我们承担责任。","投诉"],
+[75,"We will replace the defective pieces.","/wi wɪl rɪˈpleɪs ðə dɪˈfektɪv ˈpiːsɪz/","我们换掉次品。","售后"],
+[75,"We can give you a credit for the next order.","/wi kən ɡɪv ju ə ˈkredɪt fər ðə nekst ˈɔːrdər/","下一单可以抵扣。","售后"],
+[75,"We can send the spare parts by express.","/wi kən send ðə sper pɑːrts baɪ ɪkˈspres/","配件可以快递给你。","售后"],
+[75,"We will pay for the return shipping.","/wi wɪl peɪ fər ðə rɪˈtɜːrn ˈʃɪpɪŋ/","退回运费我们付。","售后"],
+[75,"Please tell us which solution you prefer.","/pliːz tel ʌs wɪtʃ səˈluːʃn ju prɪˈfɜːr/","你选哪种方案告诉我们。","售后"],
+[76,"We can offer a 5% discount on the next order.","/wi kən ˈɔːfər ə faɪv pərˈsent ˈdɪskaʊnt ɑːn ðə nekst ˈɔːrdər/","下一单给 5% 折扣。","售后"],
+[76,"The claim is higher than we expected.","/ðə kleɪm ɪz ˈhaɪər ðæn wi ɪkˈspektɪd/","索赔金额比我们预期的高。","售后"],
+[76,"Let's check the inspection report together.","/lets tʃek ði ɪnˈspekʃn rɪˈpɔːrt təˈɡeðər/","我们一起看验货报告。","售后"],
+[76,"We can only accept part of the claim.","/wi kən ˈoʊnli əkˈsept pɑːrt əv ðə kleɪm/","我们只能接受部分索赔。","售后"],
+[76,"We hope you can understand.","/wi hoʊp ju kən ˌʌndərˈstænd/","希望你能理解。","售后"],
+[77,"We have added one more check point.","/wi həv ˈædɪd wʌn mɔːr tʃek pɔɪnt/","我们多加了一道检查。","售后"],
+[77,"This will not happen again.","/ðɪs wɪl nɑːt ˈhæpən əˈɡen/","不会再发生。","售后"],
+[77,"We will send you the improvement report.","/wi wɪl send ju ði ɪmˈpruːvmənt rɪˈpɔːrt/","我们发你整改报告。","售后"],
+[77,"Our QC will check 100% before packing.","/aʊr ˌkjuːˈsiː wɪl tʃek wʌn ˈhʌndrəd pərˈsent bɪˈfɔːr ˈpækɪŋ/","包装前全检。","售后"],
+[77,"Thank you for your feedback.","/θæŋk ju fər jɔːr ˈfiːdbæk/","谢谢你的反馈。","售后"],
+[78,"We value your business.","/wi ˈvæljuː jɔːr ˈbɪznəs/","我们重视你的生意。","售后"],
+[78,"Please give us a chance to make it right.","/pliːz ɡɪv ʌs ə tʃæns tə meɪk ɪt raɪt/","请给我们一个弥补的机会。","售后"],
+[78,"We will do better on the next order.","/wi wɪl duː ˈbetər ɑːn ðə nekst ˈɔːrdər/","下一单我们会做得更好。","售后"],
+[78,"Your satisfaction is important to us.","/jɔːr ˌsætɪsˈfækʃn ɪz ɪmˈpɔːrtənt tə ʌs/","你的满意对我们很重要。","售后"],
+[78,"Let's keep the cooperation going.","/lets kiːp ðə koʊˌɑːpəˈreɪʃn ˈɡoʊɪŋ/","我们继续合作下去。","售后"],
+
+// ---- Week 14 · Day 79-84 阿里国际站与线上沟通 ----
+[79,"Please visit our store on Alibaba.","/pliːz ˈvɪzɪt aʊr stɔːr ɑːn ˈælɪbɑːbə/","请看我们的阿里店铺。","线上"],
+[79,"You can see all our products there.","/ju kən siː ɔːl aʊr ˈprɑːdəkts ðer/","那里能看到我们所有产品。","线上"],
+[79,"We have more than 500 designs.","/wi hæv mɔːr ðæn faɪv ˈhʌndrəd dɪˈzaɪnz/","我们有 500 多款设计。","线上"],
+[79,"The price on the page is for reference.","/ðə praɪs ɑːn ðə peɪdʒ ɪz fər ˈrefrəns/","页面价格仅供参考。","线上"],
+[79,"We can customize for you.","/wi kən ˈkʌstəmaɪz fər ju/","我们可以为你定制。","线上"],
+[80,"Thanks for your message.","/θæŋks fər jɔːr ˈmesɪdʒ/","谢谢你的消息。","线上"],
+[80,"May I know your company name?","/meɪ aɪ noʊ jɔːr ˈkʌmpəni neɪm/","请问贵公司名称？","线上"],
+[80,"I will send you the details now.","/aɪ wɪl send ju ðə ˈdiːteɪlz naʊ/","我现在把细节发你。","线上"],
+[80,"Please check the attachment.","/pliːz tʃek ði əˈtætʃmənt/","请看附件。","线上"],
+[80,"We can talk on WeChat or WhatsApp.","/wi kən tɔːk ɑːn ˈwiːtʃæt ɔːr ˈwʌtsæp/","可以微信或 WhatsApp 聊。","线上"],
+[81,"You can place the order through Trade Assurance.","/ju kən pleɪs ði ˈɔːrdər θruː treɪd əˈʃʊrəns/","可以通过信保下单。","线上"],
+[81,"The payment will be protected.","/ðə ˈpeɪmənt wɪl bi prəˈtektɪd/","付款会受保护。","线上"],
+[81,"Please confirm the shipping address.","/pliːz kənˈfɜːrm ðə ˈʃɪpɪŋ əˈdres/","请确认收货地址。","线上"],
+[81,"The order will be processed in 24 hours.","/ði ˈɔːrdər wɪl bi ˈprɑːsest ɪn ˈtwenti fɔːr ˈaʊərz/","订单 24 小时内处理。","线上"],
+[81,"You can track the shipment online.","/ju kən træk ðə ˈʃɪpmənt ɑːnˈlaɪn/","你可以在线查物流。","线上"],
+[82,"We need good photos for the listing.","/wi niːd ɡʊd ˈfoʊtoʊz fər ðə ˈlɪstɪŋ/","上架需要好照片。","线上"],
+[82,"The main photo should be on white background.","/ðə meɪn ˈfoʊtoʊ ʃʊd bi ɑːn waɪt ˈbækɡraʊnd/","主图要用白底。","线上"],
+[82,"Please write the selling points.","/pliːz raɪt ðə ˈselɪŋ pɔɪnts/","请写卖点。","线上"],
+[82,"We can make a short video for you.","/wi kən meɪk ə ʃɔːrt ˈvɪdioʊ fər ju/","我们可以给你拍个短视频。","线上"],
+[82,"The keywords help the product rank.","/ðə ˈkiːwɜːrdz help ðə ˈprɑːdʌkt ræŋk/","关键词能帮产品排名。","线上"],
+[83,"Our response rate is 98%.","/aʊr rɪˈspɑːns reɪt ɪz ˈnaɪnti eɪt pərˈsent/","我们的回复率 98%。","线上"],
+[83,"The average reply time is 2 hours.","/ði ˈævərɪdʒ rɪˈplaɪ taɪm ɪz tuː ˈaʊərz/","平均回复时间 2 小时。","线上"],
+[83,"This product got 300 inquiries last month.","/ðɪs ˈprɑːdʌkt ɡɑːt ˈθriː ˈhʌndrəd ɪnˈkwaɪəriz læst mʌnθ/","这款上月 300 个询盘。","线上"],
+[83,"Most buyers are from Europe.","/moʊst ˈbaɪərz ər frəm ˈjʊrəp/","大部分买家来自欧洲。","线上"],
+[83,"The conversion rate is 3%.","/ðə kənˈvɜːrʒn reɪt ɪz θriː pərˈsent/","转化率 3%。","线上"],
+[84,"How can I help you today?","/haʊ kən aɪ help ju təˈdeɪ/","今天能帮你什么？","线上"],
+[84,"Let me send you a formal quotation.","/let mi send ju ə ˈfɔːrml kwoʊˈteɪʃn/","我给你发正式报价。","线上"],
+[84,"Please let me know your decision.","/pliːz let mi noʊ jɔːr dɪˈsɪʒn/","请告诉我你的决定。","线上"],
+[84,"I am here if you have any questions.","/aɪ æm hɪr ɪf ju hæv ˈeni ˈkwestʃənz/","有问题随时找我。","线上"],
+[84,"Thank you for your interest.","/θæŋk ju fər jɔːr ˈɪntrəst/","谢谢你的关注。","线上"]
+);
+
+/* 第 15–16 周：老客户与返单 / 总复盘与实战 */
+RAW.push(
+// ---- Week 15 · Day 85-90 老客户与返单 ----
+[85,"Are you ready for the next order?","/ər ju ˈredi fər ðə nekst ˈɔːrdər/","下一单准备好了吗？","返单"],
+[85,"The same specification as last time?","/ðə seɪm ˌspesɪfɪˈkeɪʃn əz læst taɪm/","规格和上次一样吗？","返单"],
+[85,"We can keep the same price.","/wi kən kiːp ðə seɪm praɪs/","价格可以保持不变。","返单"],
+[85,"Please confirm the quantity.","/pliːz kənˈfɜːrm ðə ˈkwɑːntəti/","请确认数量。","返单"],
+[85,"We will arrange production this week.","/wi wɪl əˈreɪndʒ prəˈdʌkʃn ðɪs wiːk/","这周安排生产。","返单"],
+[86,"We have a new design for next season.","/wi hæv ə nuː dɪˈzaɪn fər nekst ˈsiːzn/","我们下一季有新款。","返单"],
+[86,"Would you like to see the samples?","/wʊd ju laɪk tə siː ðə ˈsæmplz/","要看样品吗？","返单"],
+[86,"This one sold well in Europe.","/ðɪs wʌn soʊld wel ɪn ˈjʊrəp/","这款在欧洲卖得好。","返单"],
+[86,"We can make it in your brand colors.","/wi kən meɪk ɪt ɪn jɔːr brænd ˈkʌlərz/","可以按你品牌的颜色做。","返单"],
+[86,"Let me send you the photos.","/let mi send ju ðə ˈfoʊtoʊz/","我把照片发你。","返单"],
+[87,"Shall we sign an annual agreement?","/ʃæl wi saɪn ən ˈænjuəl əˈɡriːmənt/","要不要签个年度协议？","返单"],
+[87,"We can offer a fixed price for one year.","/wi kən ˈɔːfər ə fɪkst praɪs fər wʌn jɪr/","我们可以一年锁价。","返单"],
+[87,"We can keep stock for you.","/wi kən kiːp stɑːk fər ju/","我们可以给你备货。","返单"],
+[87,"The minimum for each shipment is 2,000 pieces.","/ðə ˈmɪnɪməm fər iːtʃ ˈʃɪpmənt ɪz tuː ˈθaʊznd ˈpiːsɪz/","每批最低 2000 件。","返单"],
+[87,"This will save you time and cost.","/ðɪs wɪl seɪv ju taɪm ənd kɔːst/","这样省时又省钱。","返单"],
+[88,"I need to talk about the price for next year.","/aɪ niːd tə tɔːk əˈbaʊt ðə praɪs fər nekst jɪr/","明年的价格我需要谈一下。","谈判"],
+[88,"The labor cost has increased 10%.","/ðə ˈleɪbər kɔːst həz ɪnˈkriːst ten pərˈsent/","人工涨了 10%。","谈判"],
+[88,"We tried to keep it, but it's not possible.","/wi traɪd tə kiːp ɪt, bət ɪts nɑːt ˈpɑːsəbl/","我们努力维持，但实在不行。","谈判"],
+[88,"We can share part of the increase.","/wi kən ʃer pɑːrt əv ði ˈɪnkriːs/","涨幅我们可以分担一部分。","谈判"],
+[88,"I hope we can continue.","/aɪ hoʊp wi kən kənˈtɪnjuː/","希望我们能继续合作。","谈判"],
+[89,"We haven't heard from you for a while.","/wi ˈhævnt hɜːrd frəm ju fər ə waɪl/","有段时间没听到你的消息了。","关系"],
+[89,"Is everything okay with the business?","/ɪz ˈevriθɪŋ oʊˈkeɪ wɪð ðə ˈbɪznəs/","生意都还好吗？","关系"],
+[89,"Did we do something wrong?","/dɪd wi duː ˈsʌmθɪŋ rɔːŋ/","是不是我们哪里做得不好？","关系"],
+[89,"We would like to win you back.","/wi wʊd laɪk tə wɪn ju bæk/","我们很想把你赢回来。","关系"],
+[89,"Please tell me what we can improve.","/pliːz tel mi wʌt wi kən ɪmˈpruːv/","请告诉我哪里可以改进。","关系"],
+[90,"Thank you for your support over the years.","/θæŋk ju fər jɔːr səˈpɔːrt ˈoʊvər ðə jɪrz/","谢谢你多年来的支持。","关系"],
+[90,"You are our most important customer.","/ju ər aʊr moʊst ɪmˈpɔːrtənt ˈkʌstəmər/","你是我们最重要的客户。","关系"],
+[90,"We will always do our best for you.","/wi wɪl ˈɔːlweɪz duː aʊr best fər ju/","我们会一直尽力为你做好。","关系"],
+[90,"Looking forward to many more years.","/ˈlʊkɪŋ ˈfɔːrwərd tə ˈmeni mɔːr jɪrz/","期待还有更多年。","关系"],
+[90,"Happy New Year to you and your family.","/ˈhæpi nuː jɪr tə ju ənd jɔːr ˈfæməli/","祝你和家人新年快乐。","关系"],
+
+// ---- Week 16 · Day 91-96 总复盘与实战 ----
+[91,"Good morning, sir. May I help you?","/ɡʊd ˈmɔːrnɪŋ, sɜːr. meɪ aɪ help ju/","早上好，需要帮忙吗？","实战"],
+[91,"Are you interested in canvas bags?","/ər ju ˈɪntrəstɪd ɪn ˈkænvəs bæɡz/","你对帆布袋感兴趣吗？","实战"],
+[91,"We are the manufacturer, not a trader.","/wi ər ðə ˌmænjuˈfæktʃərər, nɑːt ə ˈtreɪdər/","我们是工厂，不是贸易商。","实战"],
+[91,"Let me introduce our company in one minute.","/let mi ˌɪntrəˈduːs aʊr ˈkʌmpəni ɪn wʌn ˈmɪnɪt/","我用一分钟介绍下我们公司。","实战"],
+[91,"Would you like to leave your contact?","/wʊd ju laɪk tə liːv jɔːr ˈkɑːntækt/","要留个联系方式吗？","实战"],
+[92,"I understand your position.","/aɪ ˌʌndərˈstænd jɔːr pəˈzɪʃn/","我理解你的立场。","谈判"],
+[92,"Let me offer you two options.","/let mi ˈɔːfər ju tuː ˈɑːpʃənz/","我给你两个选择。","谈判"],
+[92,"Option one is cheaper, option two is faster.","/ˈɑːpʃn wʌn ɪz ˈtʃiːpər, ˈɑːpʃn tuː ɪz ˈfæstər/","第一种便宜，第二种快。","谈判"],
+[92,"Which one works better for you?","/wɪtʃ wʌn wɜːrks ˈbetər fər ju/","哪种更适合你？","谈判"],
+[92,"Let's write it down and confirm.","/lets raɪt ɪt daʊn ənd kənˈfɜːrm/","我们写下来确认。","谈判"],
+[93,"I'm afraid there is a problem.","/aɪm əˈfreɪd ðer ɪz ə ˈprɑːbləm/","恐怕出了个问题。","应急"],
+[93,"Let me explain the situation.","/let mi ɪkˈspleɪn ðə ˌsɪtʃuˈeɪʃn/","我说明一下情况。","应急"],
+[93,"Here is what we can do.","/hɪr ɪz wʌt wi kən duː/","我们能做的是这些。","应急"],
+[93,"We need your confirmation by Friday.","/wi niːd jɔːr ˌkɑːnfərˈmeɪʃn baɪ ˈfraɪdeɪ/","周五前需要你确认。","应急"],
+[93,"Thank you for your understanding.","/θæŋk ju fər jɔːr ˌʌndərˈstændɪŋ/","谢谢理解。","应急"],
+[94,"Please find the attached file.","/pliːz faɪnd ði əˈtætʃt faɪl/","附件请查收。","邮件"],
+[94,"Looking forward to your reply.","/ˈlʊkɪŋ ˈfɔːrwərd tə jɔːr rɪˈplaɪ/","期待你的回复。","邮件"],
+[94,"Please do not hesitate to contact me.","/pliːz duː nɑːt ˈhezɪteɪt tə ˈkɑːntækt mi/","请随时联系我。","邮件"],
+[94,"Best regards.","/best rɪˈɡɑːrdz/","此致敬礼。","邮件"],
+[94,"Kindly confirm the receipt.","/ˈkaɪndli kənˈfɜːrm ðə rɪˈsiːt/","请确认收到。","邮件"],
+[95,"Hello, this is Zhengqiong from Xiangfu Bags.","/həˈloʊ, ðɪs ɪz ˈdʒʌŋtʃɒŋ frəm ˈʃɑːŋfuː bæɡz/","你好，我是祥蚨箱包的郑琼。","电话"],
+[95,"Is this a good time to talk?","/ɪz ðɪs ə ɡʊd taɪm tə tɔːk/","现在方便说话吗？","电话"],
+[95,"Sorry, the line is not good.","/ˈsɑːri, ðə laɪn ɪz nɑːt ɡʊd/","抱歉，信号不好。","电话"],
+[95,"Let me call you back in five minutes.","/let mi kɔːl ju bæk ɪn faɪv ˈmɪnɪts/","我五分钟后再打给你。","电话"],
+[95,"Could you send me an email instead?","/kʊd ju send mi ən ˈiːmeɪl ɪnˈsted/","你能改成发邮件吗？","电话"],
+[96,"I can handle a meeting in English now.","/aɪ kən ˈhændl ə ˈmiːtɪŋ ɪn ˈɪŋɡlɪʃ naʊ/","我现在能用英语开会了。","结课"],
+[96,"I'm still learning, but I'm not afraid anymore.","/aɪm stɪl ˈlɜːrnɪŋ, bət aɪm nɑːt əˈfreɪd ˌeniˈmɔːr/","我还在学，但我不怕了。","结课"],
+[96,"Every customer is a chance to practice.","/ˈevri ˈkʌstəmər ɪz ə tʃæns tə ˈpræktɪs/","每个客户都是练习的机会。","结课"],
+[96,"See you at the next fair.","/siː ju æt ðə nekst fer/","下个展会见。","结课"],
+[96,"Let's keep growing together.","/lets kiːp ˈɡroʊɪŋ təˈɡeðər/","我们一起继续成长。","结课"]
+);
+
+/* 48 音标 · 发音要领 / 例词 */
+const PHON = [
+// ===== 元音 20 =====
+{g:"元",s:"/iː/",n:"长衣音",tip:"嘴角向两边拉开像微笑，舌尖抵下齿，声音拖长两拍。",near:"“衣”拖长",w:[["see","/siː/","看见"],["tea","/tiː/","茶"],["green","/ɡriːn/","绿色"]]},
+{g:"元",s:"/ɪ/",n:"短衣音",tip:"口型比 /iː/ 松一半，短促有力，绝不能拖长。",near:"短“衣”",w:[["sit","/sɪt/","坐"],["big","/bɪɡ/","大"],["six","/sɪks/","六"]]},
+{g:"元",s:"/e/",n:"短哎音",tip:"口半开，舌前部稍抬起，下巴略降，短促。",near:"“诶”",w:[["bed","/bed/","床"],["ten","/ten/","十"],["red","/red/","红色"]]},
+{g:"元",s:"/æ/",n:"大嘴哎",tip:"嘴张到最大（能塞进两根手指），下巴明显放下，舌位低。",near:"“哎”但嘴张大",w:[["bag","/bæɡ/","包"],["cat","/kæt/","猫"],["hand","/hænd/","手"]]},
+{g:"元",s:"/ɑː/",n:"长啊音",tip:"嘴张大，舌后缩压低，喉咙打开，拖长。",near:"“啊”拖长",w:[["car","/kɑːr/","汽车"],["far","/fɑːr/","远"],["park","/pɑːrk/","公园"]]},
+{g:"元",s:"/ɒ/",n:"短喔（英）",tip:"双唇收圆，舌后缩，短促。美式多读成 /ɑː/。",near:"短“喔”",w:[["hot","/hɒt/","热"],["box","/bɒks/","盒子"],["shop","/ʃɒp/","商店"]]},
+{g:"元",s:"/ɔː/",n:"长喔",tip:"双唇收圆并向前突出，拖长。",near:"“喔”拖长",w:[["door","/dɔːr/","门"],["four","/fɔːr/","四"],["talk","/tɔːk/","说话"]]},
+{g:"元",s:"/ʊ/",n:"短乌",tip:"双唇略圆但别用力，短促，舌后部稍抬。",near:"短“乌”",w:[["book","/bʊk/","书"],["good","/ɡʊd/","好"],["put","/pʊt/","放"]]},
+{g:"元",s:"/uː/",n:"长乌",tip:"双唇收圆前突成小孔，舌后抬高，拖长。",near:"“乌”拖长",w:[["too","/tuː/","也"],["food","/fuːd/","食物"],["blue","/bluː/","蓝色"]]},
+{g:"元",s:"/ʌ/",n:"短啊（小口）",tip:"口半开、比 /æ/ 小，舌平放中部，短促有力。",near:"短“啊”",w:[["cup","/kʌp/","杯子"],["bus","/bʌs/","公交"],["love","/lʌv/","爱"]]},
+{g:"元",s:"/ɜː/",n:"长鹅（卷舌）",tip:"舌中部平放，双唇放松不圆，拖长，美式带卷舌。",near:"“鹅”拖长",w:[["bird","/bɜːrd/","鸟"],["work","/wɜːrk/","工作"],["first","/fɜːrst/","第一"]]},
+{g:"元",s:"/ə/",n:"弱读鹅",tip:"所有音里最轻最短的一个，只出现在非重读音节，一带而过。",near:"轻轻“呃”",w:[["about","/əˈbaʊt/","关于"],["teacher","/ˈtiːtʃər/","老师"],["sofa","/ˈsoʊfə/","沙发"]]},
+
+{g:"元",s:"/eɪ/",n:"诶→衣",tip:"从 /e/ 滑向 /ɪ/，前重后轻，像一个音。",near:"“诶衣”连读",w:[["day","/deɪ/","天"],["name","/neɪm/","名字"],["eight","/eɪt/","八"]]},
+{g:"元",s:"/aɪ/",n:"啊→衣",tip:"嘴先张大再收小，从 /a/ 滑到 /ɪ/。",near:"“爱”",w:[["my","/maɪ/","我的"],["five","/faɪv/","五"],["time","/taɪm/","时间"]]},
+{g:"元",s:"/ɔɪ/",n:"喔→衣",tip:"双唇先圆再展开，从 /ɔ/ 滑到 /ɪ/。",near:"“哦衣”",w:[["boy","/bɔɪ/","男孩"],["coin","/kɔɪn/","硬币"],["join","/dʒɔɪn/","加入"]]},
+{g:"元",s:"/aʊ/",n:"啊→乌",tip:"嘴先张大再收圆，从 /a/ 滑到 /ʊ/。",near:"“傲”",w:[["now","/naʊ/","现在"],["out","/aʊt/","外面"],["house","/haʊs/","房子"]]},
+{g:"元",s:"/əʊ/",n:"鹅→乌（美 /oʊ/）",tip:"从 /ə/ 滑向 /ʊ/，双唇由松到圆。",near:"“欧”",w:[["go","/ɡoʊ/","去"],["home","/hoʊm/","家"],["open","/ˈoʊpən/","打开"]]},
+{g:"元",s:"/ɪə/",n:"衣→鹅",tip:"从 /ɪ/ 滑向 /ə/，前重后轻，美式常带卷舌。",near:"“衣呃”",w:[["here","/hɪr/","这里"],["near","/nɪr/","近"],["idea","/aɪˈdɪə/","主意"]]},
+{g:"元",s:"/eə/",n:"诶→鹅",tip:"从 /e/ 滑向 /ə/，下巴略降。",near:"“诶呃”",w:[["hair","/her/","头发"],["care","/ker/","关心"],["where","/wer/","哪里"]]},
+{g:"元",s:"/ʊə/",n:"乌→鹅",tip:"从 /ʊ/ 滑向 /ə/，先圆唇再放松。",near:"“乌呃”",w:[["sure","/ʃʊr/","确定"],["tour","/tʊr/","旅行"],["poor","/pʊr/","穷的"]]},
+
+// ===== 辅音 28 =====
+{g:"辅",s:"/p/",n:"清·双唇爆破",tip:"双唇紧闭憋气，突然放开，送气要强（纸片会动），声带不振动。",near:"“泼”不振动",w:[["pen","/pen/","钢笔"],["map","/mæp/","地图"],["price","/praɪs/","价格"]]},
+{g:"辅",s:"/b/",n:"浊·双唇爆破",tip:"口型同 /p/，但不送气，声带要振动（摸喉咙发麻）。",near:"“波”",w:[["bag","/bæɡ/","包"],["job","/dʒɑːb/","工作"],["big","/bɪɡ/","大"]]},
+{g:"辅",s:"/t/",n:"清·齿龈爆破",tip:"舌尖抵上齿龈，突然放开送气。",near:"“特”不振动",w:[["tea","/tiː/","茶"],["sit","/sɪt/","坐"],["time","/taɪm/","时间"]]},
+{g:"辅",s:"/d/",n:"浊·齿龈爆破",tip:"口型同 /t/，不送气，声带振动。",near:"“得”",w:[["day","/deɪ/","天"],["good","/ɡʊd/","好"],["need","/niːd/","需要"]]},
+{g:"辅",s:"/k/",n:"清·软腭爆破",tip:"舌后部抵软腭，突然放开送气。",near:"“克”不振动",w:[["key","/kiː/","钥匙"],["book","/bʊk/","书"],["come","/kʌm/","来"]]},
+{g:"辅",s:"/ɡ/",n:"浊·软腭爆破",tip:"口型同 /k/，不送气，声带振动。",near:"“哥”",w:[["go","/ɡoʊ/","去"],["bag","/bæɡ/","包"],["give","/ɡɪv/","给"]]},
+{g:"辅",s:"/f/",n:"清·唇齿摩擦",tip:"上齿轻咬下唇，气流从缝隙挤出，声带不振动。",near:"“夫”不振动",w:[["five","/faɪv/","五"],["off","/ɔːf/","关掉"],["fish","/fɪʃ/","鱼"]]},
+{g:"辅",s:"/v/",n:"浊·唇齿摩擦",tip:"口型同 /f/，但声带振动。中文没有这个音，最容易和 /w/ 混。",near:"“夫”加振动",w:[["very","/ˈveri/","非常"],["give","/ɡɪv/","给"],["love","/lʌv/","爱"]]},
+{g:"辅",s:"/θ/",n:"清·齿间摩擦",tip:"舌尖轻放在上下齿之间，气流从舌尖齿缝吹出。不是 s，也不是 f。",near:"咬舌吹气",w:[["think","/θɪŋk/","想"],["three","/θriː/","三"],["month","/mʌnθ/","月份"]]},
+{g:"辅",s:"/ð/",n:"浊·齿间摩擦",tip:"口型同 /θ/，加声带振动。不是 z。",near:"咬舌出声",w:[["this","/ðɪs/","这个"],["that","/ðæt/","那个"],["mother","/ˈmʌðər/","母亲"]]},
+{g:"辅",s:"/s/",n:"清·齿龈摩擦",tip:"舌尖靠近上齿龈留细缝，气流嘶出。",near:"“丝”",w:[["see","/siː/","看见"],["six","/sɪks/","六"],["price","/praɪs/","价格"]]},
+{g:"辅",s:"/z/",n:"浊·齿龈摩擦",tip:"口型同 /s/，声带振动，像蜜蜂嗡嗡。",near:"“兹”",w:[["zoo","/zuː/","动物园"],["is","/ɪz/","是"],["easy","/ˈiːzi/","容易"]]},
+{g:"辅",s:"/ʃ/",n:"清·嘘音",tip:"舌面抬向硬腭，双唇略前突，像让人安静。",near:"“嘘”",w:[["she","/ʃiː/","她"],["shop","/ʃɑːp/","商店"],["fish","/fɪʃ/","鱼"]]},
+{g:"辅",s:"/ʒ/",n:"浊·嘘音",tip:"口型同 /ʃ/，声带振动。出现少，多在 sion / sure 里。",near:"“嘘”加振动",w:[["usually","/ˈjuːʒuəli/","通常"],["measure","/ˈmeʒər/","测量"],["vision","/ˈvɪʒn/","视野"]]},
+{g:"辅",s:"/h/",n:"清·喉门摩擦",tip:"嘴张开，气流从喉咙呼出，像哈气，声带不振动。",near:"“喝”不振动",w:[["hi","/haɪ/","嗨"],["home","/hoʊm/","家"],["hand","/hænd/","手"]]},
+{g:"辅",s:"/tʃ/",n:"清·吃音",tip:"/t/ 和 /ʃ/ 合成一个音：舌尖先抵齿龈再滑向硬腭。",near:"“吃”不振动",w:[["chair","/tʃer/","椅子"],["China","/ˈtʃaɪnə/","中国"],["watch","/wɑːtʃ/","手表"]]},
+{g:"辅",s:"/dʒ/",n:"浊·知音",tip:"/d/ 和 /ʒ/ 合成一个，声带振动。",near:"“知”",w:[["job","/dʒɑːb/","工作"],["age","/eɪdʒ/","年龄"],["bridge","/brɪdʒ/","桥"]]},
+{g:"辅",s:"/tr/",n:"清·戳音",tip:"/t/ 快速滑向 /r/，中间不要加元音。",near:"“戳”",w:[["tree","/triː/","树"],["try","/traɪ/","尝试"],["train","/treɪn/","火车"]]},
+{g:"辅",s:"/dr/",n:"浊·捉音",tip:"/d/ 快速滑向 /r/，声带振动。",near:"“捉”",w:[["dry","/draɪ/","干的"],["draw","/drɔː/","画"],["dress","/dres/","连衣裙"]]},
+{g:"辅",s:"/ts/",n:"清·次音",tip:"/t/ 加 /s/，多在 -ts 结尾。",near:"“次”",w:[["cats","/kæts/","猫（复数）"],["sits","/sɪts/","坐（三单）"],["lots","/lɑːts/","许多"]]},
+{g:"辅",s:"/dz/",n:"浊·兹音",tip:"/d/ 加 /z/，多在 -ds 结尾。",near:"“兹”",w:[["beds","/bedz/","床（复数）"],["needs","/niːdz/","需要（三单）"],["words","/wɜːrdz/","单词（复数）"]]},
+{g:"辅",s:"/m/",n:"鼻音·双唇",tip:"双唇闭紧，气流全部从鼻子出，嘴不要张开。",near:"“姆”闭唇",w:[["me","/miː/","我"],["time","/taɪm/","时间"],["come","/kʌm/","来"]]},
+{g:"辅",s:"/n/",n:"鼻音·齿龈",tip:"舌尖抵上齿龈，气流从鼻出。",near:"“嗯”前鼻音",w:[["no","/noʊ/","不"],["nine","/naɪn/","九"],["hand","/hænd/","手"]]},
+{g:"辅",s:"/ŋ/",n:"鼻音·后鼻音",tip:"舌后部抵软腭，气流从鼻出，像“嗯”的后半截。词尾 -ng 都是它。",near:"后鼻“嗯”",w:[["sing","/sɪŋ/","唱歌"],["long","/lɔːŋ/","长"],["think","/θɪŋk/","想"]]},
+{g:"辅",s:"/l/",n:"边音",tip:"舌尖抵上齿龈，气流从舌头两侧流出。词尾的 l 要抬舌，不能吞掉。",near:"“了”",w:[["look","/lʊk/","看"],["school","/skuːl/","学校"],["well","/wel/","好地"]]},
+{g:"辅",s:"/r/",n:"近音·卷舌",tip:"舌尖向后卷但不碰任何地方，双唇略收圆，别读成“日”。",near:"卷舌“若”",w:[["red","/red/","红色"],["right","/raɪt/","右边"],["sorry","/ˈsɑːri/","抱歉"]]},
+{g:"辅",s:"/j/",n:"半元音·衣",tip:"像 /i/ 快速滑向下一个元音，不单独成音节。",near:"“耶”的起头",w:[["yes","/jes/","是"],["you","/juː/","你"],["year","/jɪr/","年"]]},
+{g:"辅",s:"/w/",n:"半元音·乌",tip:"双唇收圆，快速滑开接元音。别读成 /v/（不咬唇）。",near:"“哇”的起头",w:[["we","/wiː/","我们"],["work","/wɜːrk/","工作"],["one","/wʌn/","一"]]}
+];
+
+/* 拼读四步法 */
+const BLEND = [
+["第 1 步 拆", "把单词拆成音标。bag → /b/ /æ/ /ɡ/；price → /p/ /r/ /aɪ/ /s/。先会拆，才会拼。"],
+["第 2 步 合", "辅音 + 元音先合成一个音节，再加尾音：/b/+/æ/ = /bæ/，加 /ɡ/ = /bæɡ/。别一个音一个音地念。"],
+["第 3 步 定重音", "两个音节以上找 ˈ 的位置。重读音节读得响、长、高，其余音节要弱下去（弱读成 /ə/）。"],
+["第 4 步 对", "读出来对照原音，只改一个地方：先改重音，再改长短，最后改单音。一次只改一处，改得动。"]
+];
+
+/* 常见字母组合 → 音标 */
+const SPELL = [
+["ee / ea", "/iː/", "see　tea　green"],
+["oo", "/uː/ 或 /ʊ/", "food　book"],
+["ar", "/ɑːr/", "car　park"],
+["or", "/ɔːr/", "door　short"],
+["er / ir / ur", "/ɜːr/", "her　bird　turn"],
+["ai / ay", "/eɪ/", "rain　day"],
+["ou / ow", "/aʊ/", "out　now"],
+["oa / ow", "/oʊ/", "boat　know"],
+["igh", "/aɪ/", "night　right"],
+["-tion", "/ʃn/", "nation　station"],
+["-sion", "/ʒn/ 或 /ʃn/", "vision　mission"],
+["th", "/θ/ 或 /ð/", "think　this"],
+["sh", "/ʃ/", "shop　fish"],
+["ch", "/tʃ/", "chair　China"],
+["ph", "/f/", "phone　photo"],
+["wh", "/w/", "what　white"],
+["kn", "/n/", "know　knife"],
+["wr", "/r/", "write　wrong"],
+["-ts / -ds", "/ts/ /dz/", "cats　beds"],
+["-ed", "/t/ /d/ /ɪd/", "worked　played　needed"]
+];
+
+/* 易混音对比 */
+const PAIRS = [
+["/iː/ vs /ɪ/", "sheep /ʃiːp/ 绵羊　ship /ʃɪp/ 船", "长短之差，决定意思。长音要拖两拍。"],
+["/æ/ vs /e/", "bad /bæd/ 坏　bed /bed/ 床", "嘴张大的程度不同，/æ/ 下巴要明显放下。"],
+["/θ/ vs /s/", "think /θɪŋk/ 想　sink /sɪŋk/ 下沉", "think 要咬舌，sink 不咬。"],
+["/v/ vs /w/", "vine /vaɪn/ 藤　wine /waɪn/ 酒", "v 咬下唇，w 只圆唇不碰牙。"],
+["/n/ vs /ŋ/", "sin /sɪn/ 罪　sing /sɪŋ/ 唱", "前鼻音舌尖顶上齿龈，后鼻音舌根抬起。"],
+["/l/ vs /r/", "light /laɪt/ 光　right /raɪt/ 右", "l 舌尖顶上齿龈，r 舌尖悬空后卷。"]
+];
+
+/* 基础语法 5 讲：人称代词 / 疑问代词 / 问句 / 单复数 / 句子结构 */
+const GRAM = [
+{
+  key: "pro", t: "人称代词", icon: "①",
+  core: "英语的代词分两套：做主语的（I / we / he）和做宾语的（me / us / him）。中文里「我」只有一个，英语要看位置换脸。",
+  blocks: [
+    ["最关键一句", "主格放动词前，宾格放动词或介词后。I call him.（我打给他）不能说成 Me call he。"],
+    ["my 和 mine 的区别", "my 后面必须跟名词（my card）；mine 单独用，等于 my + 前面提过的名词（This card is mine. = This is my card.）。"],
+    ["商务习惯", "谈公司时说 we，不说 I。We can ship in 25 days 比 I can ship 更让人放心；只有个人承诺时才用 I（I'll check it myself）。"],
+    ["给你 / 发给你", "中文「给你」在英语里是 give you 或 send you，人和物顺序是「动词 + 人 + 物」：send me the file。"],
+    ["别把 it 忘了", "中文常省略宾语，英语不行。这个样品很好 → This sample is very good，不是 This sample very good。"],
+  ],
+  table: {
+    head: ["人称", "主格（做主语）", "宾格（做宾语）", "my 型（+名词）", "mine 型（单独用）"],
+    rows: [
+      ["我", "I", "me", "my", "mine"],
+      ["你", "you", "you", "your", "yours"],
+      ["他", "he", "him", "his", "his"],
+      ["她", "she", "her", "her", "hers"],
+      ["它", "it", "it", "its", "its"],
+      ["我们", "we", "us", "our", "ours"],
+      ["他们", "they", "them", "their", "theirs"],
+    ]
+  },
+  err: [
+    "❌ Me and my boss will visit you. → ✅ My boss and I will visit you.（主语位置用主格，且把别人放前面）",
+    "❌ This is mine card. → ✅ This is my card.（my 后面必须跟名词）",
+    "❌ Please send the file to I. → ✅ Please send the file to me.（介词后用宾格）"
+  ],
+  ex: [
+    ["I'm in charge of sales.", "/aɪm ɪn tʃɑːrdʒ əv seɪlz/", "我负责销售。", "主格 I 放句首做主语"],
+    ["Please send it to me.", "/pliːz send ɪt tə miː/", "请把它发给我。", "介词 to 后面用宾格 me"],
+    ["This is my card.", "/ðɪs ɪz maɪ kɑːrd/", "这是我的名片。", "my 后面跟名词 card"],
+    ["The sample is yours.", "/ðə ˈsæmpl ɪz jɔːrz/", "样品是你的。", "yours 单独用，等于 your sample"],
+    ["We work with them.", "/wi wɜːrk wɪð ðem/", "我们和他们合作。", "介词 with 后用宾格 them"],
+    ["They are our main customers.", "/ðeɪ ər aʊr meɪn ˈkʌstəmərz/", "他们是我们的主要客户。", "our 后面跟名词 customers"],
+    ["Give him the catalogue.", "/ɡɪv hɪm ðə ˈkætəlɔːɡ/", "把目录给他。", "give + 人 + 物，him 是宾格"],
+    ["Her English is very good.", "/hɜːr ˈɪŋɡlɪʃ ɪz ˈveri ɡʊd/", "她的英语很好。", "her 放名词前表示「她的」"]
+  ]
+},
+{
+  key: "wh", t: "疑问代词", icon: "②",
+  core: "疑问词就八个：what / which / who / whose / when / where / why / how。前四个问「东西和人」，后四个问「时间、地点、原因、方式」。",
+  blocks: [
+    ["它们的区别", "What 问内容（是什么）；Which 在已知范围里挑（哪个）；Who 问人；Whose 问归属。"],
+    ["how 是一个家族", "how many + 可数复数（多少件）；how much + 不可数或价格（多少钱）；how long 多久；how soon 多快。"],
+    ["语序别按中文来", "中文「你要什么尺寸」→ 英语必须是 What size do you need，不能 What size you need。疑问词后面要跟「助动词 + 主语 + 动词」。"],
+    ["谁是主语就特殊处理", "Who is your buyer? 里 who 本身就是主语，所以不加 do；Who do you work with? 里 who 是宾语，就要 do。"],
+    ["报价前必须问的三句", "How many pieces?（数量）／What's your target price?（目标价）／When do you need it?（交期）。这三句问清，报价才不会白报。"],
+  ],
+  table: {
+    head: ["疑问词", "问什么", "外贸高频句"],
+    rows: [
+      ["What", "内容 / 是什么", "What's your MOQ?"],
+      ["Which", "范围里哪一个", "Which market do you sell to?"],
+      ["Who", "人", "Who is your buyer?"],
+      ["Whose", "归属", "Whose logo is on the bag?"],
+      ["When", "时间", "When do you need the goods?"],
+      ["Where", "地点", "Where is your warehouse?"],
+      ["Why", "原因", "Why is the price higher?"],
+      ["How many", "可数数量", "How many pieces do you need?"],
+      ["How much", "价格 / 不可数", "How much is the freight?"],
+      ["How long", "时长", "How long is the lead time?"],
+    ]
+  },
+  err: [
+    "❌ What size you need? → ✅ What size do you need?（缺助动词 do）",
+    "❌ How many piece? → ✅ How many pieces?（how many 后跟复数）",
+    "❌ Which you prefer? → ✅ Which one do you prefer?"
+  ],
+  ex: [
+    ["What's your MOQ?", "/wʌts jɔːr ˌem oʊ ˈkjuː/", "你们的起订量是多少？", "What 问内容，口语里 what is 缩成 what's"],
+    ["Which market do you sell to?", "/wɪtʃ ˈmɑːrkɪt də ju sel tuː/", "你们卖到哪个市场？", "Which 在「市场」这个范围里挑"],
+    ["Who is your buyer?", "/huː ɪz jɔːr ˈbaɪər/", "你们的买家是谁？", "who 作主语，不加 do"],
+    ["Whose logo is on the bag?", "/huːz ˈloʊɡoʊ ɪz ɑːn ðə bæɡ/", "包上是哪个品牌的标志？", "Whose 问归属，后面直接跟名词"],
+    ["When do you need the goods?", "/wen də ju niːd ðə ɡʊdz/", "你什么时候要货？", "When + do + 主语 + 动词"],
+    ["Where is your warehouse?", "/wer ɪz jɔːr ˈwerhaʊs/", "你们的仓库在哪里？", "Where + be 动词，问地点"],
+    ["Why is the price higher?", "/waɪ ɪz ðə praɪs ˈhaɪər/", "为什么价格更高？", "Why + be 动词 + 主语"],
+    ["How many pieces do you need?", "/haʊ ˈmeni ˈpiːsɪz də ju niːd/", "你需要多少件？", "how many + 复数名词"],
+    ["How much is the freight?", "/haʊ mʌtʃ ɪz ðə freɪt/", "运费是多少？", "how much 问价格"],
+    ["How long is the lead time?", "/haʊ lɔːŋ ɪz ðə liːd taɪm/", "交货期多久？", "how long 问时长"]
+  ]
+},
+{
+  key: "q", t: "基础问句", icon: "③",
+  core: "英语问句只有两种：能答 Yes/No 的，和不能答 Yes/No 的。前者把 be 或助动词提到最前面，后者在它前面再加一个疑问词。",
+  blocks: [
+    ["一般疑问（Yes/No）", "把 be 动词、助动词或情态动词搬到句首：You are a trader. → Are you a trader? / You need a sample. → Do you need a sample?"],
+    ["特殊疑问", "疑问词 + 一般疑问句语序：What size do you need?（不是 What size you need）。"],
+    ["选择疑问", "用 or 给两个选项，让对方挑：Is it for promotion or for retail? 比开放问题好回答。"],
+    ["确认型问句", "句尾加 right? / is that OK?，把陈述句变成确认：500 pieces, right? 谈订单时最常用。"],
+    ["请求型问句", "Could you...?（请你…）／May I...?（我可以…）／Can we...?（我们能不能…）。比直接命令礼貌，客户不容易拒绝。"],
+  ],
+  table: {
+    head: ["句子类型", "结构", "例子"],
+    rows: [
+      ["一般疑问", "Be / 助动词 / 情态动词 + 主语 + 动词?", "Do you need a sample?"],
+      ["特殊疑问", "疑问词 + 一般疑问语序?", "What size do you need?"],
+      ["选择疑问", "问句 + A or B?", "For promotion or for retail?"],
+      ["确认问句", "陈述句 + right?", "500 pieces, right?"],
+      ["请求问句", "Could you / May I + 动词?", "Could you say that again?"],
+    ]
+  },
+  err: [
+    "❌ You need a sample? → 口语可以，但邮件里写成 Do you need a sample? 更规范",
+    "❌ What size you need? → ✅ What size do you need?",
+    "❌ Are you need a sample? → ✅ Do you need a sample?（need 是实义动词，用 do 不用 are）"
+  ],
+  ex: [
+    ["Do you need a sample?", "/də ju niːd ə ˈsæmpl/", "你需要样品吗？", "实义动词 need，助动词用 do 提到句首"],
+    ["Are you a trading company?", "/ər ju ə ˈtreɪdɪŋ ˈkʌmpəni/", "你们是贸易公司吗？", "有 be 动词就直接把 are 提前"],
+    ["Can you send me the price list?", "/kən ju send mi ðə praɪs lɪst/", "你能把价格表发给我吗？", "情态动词 can 提前，后面动词用原形"],
+    ["What size do you need?", "/wʌt saɪz də ju niːd/", "你需要什么尺寸？", "疑问词 + do + 主语 + 动词"],
+    ["Is it for promotion or for retail?", "/ɪz ɪt fər prəˈmoʊʃn ɔːr fər ˈriːteɪl/", "是做促销还是零售？", "选择疑问，用 or 给两个选项"],
+    ["You can do 500 pieces, right?", "/ju kən du faɪv ˈhʌndrəd ˈpiːsɪz raɪt/", "500 件你能做，对吧？", "陈述句 + right? 变成确认"],
+    ["Don't you like this color?", "/doʊnt ju laɪk ðɪs ˈkʌlər/", "你不喜欢这个颜色吗？", "否定疑问，常用来表达意外"],
+    ["Could you say that again?", "/kʊd ju seɪ ðæt əˈɡen/", "你能再说一遍吗？", "Could you 是礼貌请求，比 Can you 软"],
+    ["May I have your card?", "/meɪ aɪ hæv jɔːr kɑːrd/", "可以给我一张名片吗？", "May I 是最礼貌的请求许可"],
+    ["Why don't we start with a trial order?", "/waɪ doʊnt wi stɑːrt wɪð ə ˈtraɪəl ˈɔːrdər/", "为什么不先来个试单？", "Why don't we 是提建议，不是真问原因"]
+  ]
+},
+{
+  key: "pl", t: "单复数", icon: "④",
+  core: "中文说「500 件」不加「们」，英语必须加 s。单复数错，客户第一眼就觉得你英语不专业——这是最容易改、收益最大的一条。",
+  blocks: [
+    ["加 s 的四条规则", "一般加 s（bags）；s/x/ch/sh 结尾加 es（boxes, watches）；辅音字母 + y 变 ies（companies）；f/fe 变 ves（knives）。"],
+    ["不规则变化", "man→men，woman→women，child→children，foot→feet，tooth→teeth，person→people。"],
+    ["不可数名词", "information、advice、furniture、equipment、luggage、money 不加 s，也不能用 a/an：不能说 an information，要说 a piece of information。"],
+    ["数字后面一定是复数", "500 pieces、20 days、3 colors、two containers。这是中国学生最常错的地方。"],
+    ["主谓一致", "单数主语配 is / has / does，复数主语配 are / have / do：The sample is ready. / The samples are ready."],
+    ["There be 就近原则", "There is one color. / There are three colors. 看紧跟其后的名词是单还是复。"],
+  ],
+  table: {
+    head: ["类型", "规则", "例子"],
+    rows: [
+      ["一般", "+ s", "bag → bags, sample → samples"],
+      ["s/x/ch/sh 结尾", "+ es", "box → boxes, watch → watches"],
+      ["辅音 + y", "y → ies", "company → companies"],
+      ["f / fe 结尾", "→ ves", "knife → knives, shelf → shelves"],
+      ["不规则", "换词", "man → men, child → children"],
+      ["不可数", "不加 s", "information, advice, equipment"],
+    ]
+  },
+  err: [
+    "❌ 500 piece → ✅ 500 pieces（数字后必须复数）",
+    "❌ The samples is ready. → ✅ The samples are ready.",
+    "❌ an information → ✅ a piece of information"
+  ],
+  ex: [
+    ["Our MOQ is 500 pieces.", "/aʊr ˌem oʊ ˈkjuː ɪz faɪv ˈhʌndrəd ˈpiːsɪz/", "我们的起订量是 500 件。", "数字 500 后面用复数 pieces"],
+    ["One sample is enough.", "/wʌn ˈsæmpl ɪz ɪˈnʌf/", "一个样品就够了。", "单数主语 sample 配 is"],
+    ["The samples are ready.", "/ðə ˈsæmplz ər ˈredi/", "样品准备好了。", "复数主语 samples 配 are"],
+    ["We have 80 workers.", "/wi həv ˈeɪti ˈwɜːrkərz/", "我们有 80 个工人。", "80 后接复数 workers"],
+    ["There are three colors.", "/ðer ər θriː ˈkʌlərz/", "有三种颜色。", "There be 就近原则，colors 复数用 are"],
+    ["We need two more weeks.", "/wi niːd tuː mɔːr wiːks/", "我们还需要两周。", "two 后面 week 加 s"],
+    ["This carton holds 50 pieces.", "/ðɪs ˈkɑːrtn hoʊldz ˈfɪfti ˈpiːsɪz/", "这一箱装 50 件。", "单数主语 holds 用三单形式，宾语 pieces 复数"],
+    ["Two containers were shipped.", "/tuː kənˈteɪnərz wər ʃɪpt/", "两个柜子已经发走了。", "复数主语配 were"],
+    ["Please send me the price list.", "/pliːz send mi ðə praɪs lɪst/", "请把价格表发给我。", "list 是单数，指一份清单"]
+  ]
+},
+{
+  key: "st", t: "句子结构", icon: "⑤",
+  core: "英语句子只有五个骨架。先把骨架说对，词再慢慢换；骨架错了，词再准客户也听不懂。",
+  blocks: [
+    ["主谓宾 S+V+O", "谁 + 做什么 + 什么。We make canvas bags. 这是最常用的骨架，80% 的业务陈述都是它。"],
+    ["主系表 S+V+P", "谁 + 是 + 什么/怎么样。The price is high. / Our factory is in Wenzhou. be 动词后面跟形容词、名词或地点。"],
+    ["There be", "「有」不是 have，是 There is / There are：There are five colors. 表示「存在」。"],
+    ["双宾 S+V+人+物", "give / send / show / tell 后面先人后物：Send me the invoice. 也可以说 Send the invoice to me."],
+    ["复合句", "用 if（如果）、because（因为）、when（当…时）把两句连起来：If you order 2,000 pieces, we can give you 5%."],
+    ["被动语态", "货是「被」发的：The goods were shipped. 结构是 be + 过去分词。谈物流、付款时常用。"],
+  ],
+  table: {
+    head: ["骨架", "结构", "例子"],
+    rows: [
+      ["主谓宾", "S + V + O", "We make bags."],
+      ["主系表", "S + be + 表语", "The price is high."],
+      ["There be", "There is/are + 名词", "There are five colors."],
+      ["双宾", "V + 人 + 物", "Send me the invoice."],
+      ["复合句", "连词 + 从句, 主句", "If you order 2,000, we can give 5%."],
+      ["被动", "be + 过去分词", "The goods were shipped."],
+    ]
+  },
+  err: [
+    "❌ Our factory has five colors. → ✅ We have five colors. / There are five colors.（「有」分清 have 和 there be）",
+    "❌ I very like this design. → ✅ I like this design very much.",
+    "❌ The goods shipped yesterday. → ✅ The goods were shipped yesterday.（被动不能省 be）"
+  ],
+  ex: [
+    ["We make canvas bags.", "/wi meɪk ˈkænvəs bæɡz/", "我们生产帆布袋。", "主谓宾：We + make + bags"],
+    ["The price is a little high.", "/ðə praɪs ɪz ə ˈlɪtl haɪ/", "价格有点高。", "主系表：主语 + is + 形容词"],
+    ["There are five colors in the card.", "/ðer ər faɪv ˈkʌlərz ɪn ðə kɑːrd/", "色卡上有五种颜色。", "There be 表示存在"],
+    ["Please send me the invoice.", "/pliːz send mi ði ˈɪnvɔɪs/", "请把发票发给我。", "双宾：send + me + invoice"],
+    ["If you order 2,000 pieces, we can give you 5%.", "/ɪf ju ˈɔːrdər tuː ˈθaʊznd ˈpiːsɪz wi kən ɡɪv ju faɪv pərˈsent/", "如果你订 2000 件，我们可以给 5%。", "条件复合句：If 从句 + 主句"],
+    ["I think this design sells well.", "/aɪ θɪŋk ðɪs dɪˈzaɪn selz wel/", "我觉得这个设计好卖。", "宾语从句：I think + 一个完整句子"],
+    ["The goods were shipped yesterday.", "/ðə ɡʊdz wər ʃɪpt ˈjestərdeɪ/", "货物昨天已经发出。", "被动：were + 过去分词"],
+    ["Our factory is in Wenzhou.", "/aʊr ˈfæktəri ɪz ɪn ˈwʌndʒoʊ/", "我们的工厂在温州。", "主系表 + 地点"],
+    ["We can ship it in 25 days.", "/wi kən ʃɪp ɪt ɪn ˈtwenti faɪv deɪz/", "我们 25 天内可以发货。", "主谓宾 + 时间状语（in + 时间段）"],
+    ["This is the sample we sent you.", "/ðɪs ɪz ðə ˈsæmpl wi sent ju/", "这就是我们寄给你的样品。", "定语从句：we sent you 修饰 sample"]
+  ]
+}
+];
+
+/* 把语法例句并入语料库（d=0 不占学习日），并记录 id 供默写用 */
+GRAM.forEach(function (m) {
+  m.exIds = [];
+  m.ex.forEach(function (e) {
+    RAW.push([0, e[0], e[1], e[2], "语法"]);
+    m.exIds.push("s" + RAW.length);
+  });
+});
+
+/* 商务对话场景：展会接待（材质 / 尺寸 / 数量 / 价格 / 交期 / 议价 / 收尾） */
+const TALK = {
+  id: "fair",
+  t: "展会接待 · 材质与报价",
+  who: "David · 德国促销品公司采购",
+  brief: "客户走到展位，问材质、尺寸、起订量、价格、印刷、交期，最后压价并要报价单。共 9 轮，全部要开口说。",
+  rounds: [
+    {
+      q: "Hi, I'm David from a promotion company in Germany. We need canvas bags for a trade show.",
+      qcn: "你好，我是德国一家促销品公司的 David，我们要一批展会用的帆布袋。",
+      need: [
+        ["hi", "hello", "welcome", "morning", "afternoon"],
+        ["factory", "manufacturer", "xiangfu", "wenzhou", "we make", "we produce"],
+        ["catalog", "catalogue", "come in", "have a look", "sit", "show you"]
+      ],
+      tip: "先招呼，再自报家门（名字 + 工厂），最后把人往展位里请。三件事一句说完最好。",
+      model: "Hi David, welcome to our booth. I'm Zhengqiong from Xiangfu Bags. We're a canvas bag factory in Wenzhou. Please come in and have a look.",
+      mcn: "嗨 David，欢迎来我们展位。我是祥蚨箱包的郑琼，我们在温州做帆布袋。请进来看一下。"
+    },
+    {
+      q: "What material do you use for the bags?",
+      qcn: "你们袋子用什么材料？",
+      need: [
+        ["cotton", "canvas"],
+        ["ounce", "oz", "12", "10", "8", "gsm", "gram"],
+        ["recycled", "organic", "polyester", "lining", "eco", "thick"]
+      ],
+      tip: "材质要一次说全：成分 + 克重 + 一个差异点（再生棉 / 内衬 / 加厚）。只说 cotton 太单薄。",
+      model: "We use 100% cotton canvas, 12 ounce. It's heavy enough for promotion use. We also have 8 ounce and recycled cotton if your budget is tight.",
+      mcn: "我们用 100% 纯棉帆布，12 盎司，做促销够厚实。如果预算紧，我们也有 8 盎司和再生棉。"
+    },
+    {
+      q: "What size can you make? We need a medium tote.",
+      qcn: "你们能做什么尺寸？我们要中号手提袋。",
+      need: [
+        ["size", "cm", "centimeter", "inch"],
+        ["38", "42", "40", "35", "45", "medium"],
+        ["custom", "any size", "make it", "as you", "your size"]
+      ],
+      tip: "给一个具体数字（38 × 42 cm），再补一句「可以按你的尺寸定做」——客户最想听的是这句。",
+      model: "Our standard medium tote is 38 by 42 centimeters, with a 60 centimeter handle. But we can make any size you need — it's customized.",
+      mcn: "我们的中号标准尺寸是 38 × 42 厘米，提手 60 厘米。但任何尺寸都能按你的要求定做。"
+    },
+    {
+      q: "How many pieces for the first order? What's your MOQ?",
+      qcn: "首批要多少？你们起订量是多少？",
+      need: [
+        ["moq", "minimum", "500", "five hundred"],
+        ["piece", "pieces", "pcs"],
+        ["trial", "first order", "small", "sample order"]
+      ],
+      tip: "先给数字（500 件），再给台阶（可以先试单），别只说数字就停。",
+      model: "Our MOQ is 500 pieces. For a first order we can also start with a trial order of 500, and the price is the same.",
+      mcn: "起订量 500 件。首单也可以先做 500 件的试单，价格一样。"
+    },
+    {
+      q: "What's the price for 2,000 pieces with one-color printing?",
+      qcn: "2000 件、单色印刷，什么价？",
+      need: [
+        ["price", "dollar", "usd", "cost"],
+        ["1.6", "1.65", "1.7", "1.8", "1.55"],
+        ["fob", "cif", "ningbo", "include", "printing", "per piece"]
+      ],
+      tip: "报价格式：单价 + 贸易术语 + 含什么。只说 1.65 会引发后面扯皮。",
+      model: "For 2,000 pieces with one-color printing, the unit price is 1.65 dollars, FOB Ningbo. The price includes the printing cost.",
+      mcn: "2000 件单色印刷，单价 1.65 美元，宁波离岸价，含印刷费。"
+    },
+    {
+      q: "Will the printing last? We need it to survive washing.",
+      qcn: "印刷牢固吗？我们要能经得起水洗。",
+      need: [
+        ["silk", "screen", "print", "printing"],
+        ["fade", "wash", "last", "strong", "durable", "not come off"],
+        ["test", "report", "sample", "check"]
+      ],
+      tip: "客户担心的是「洗几次就掉」，直接说工艺 + 不掉色 + 可以测试，比形容词管用。",
+      model: "We use silk screen printing. It won't fade after washing. We can send you a washed sample so you can check it yourself.",
+      mcn: "我们用丝网印刷，水洗不掉色。可以寄一个洗过的样品给你，你自己检查。"
+    },
+    {
+      q: "What's the lead time? The show is in ten weeks.",
+      qcn: "交期多久？展会十周后。",
+      need: [
+        ["sample", "7", "seven"],
+        ["30", "thirty", "25", "days", "production"],
+        ["catch", "in time", "ok", "fine", "no problem", "enough"]
+      ],
+      tip: "分两段说：样品几天、大货几天，最后给一句「赶得上」。只报一个数字客户不放心。",
+      model: "The sample takes 7 days. Mass production takes 30 days after deposit. So we can catch your show — ten weeks is enough.",
+      mcn: "样品 7 天，收到定金后大货 30 天。所以赶得上你的展会，十周够了。"
+    },
+    {
+      q: "Your price is a bit high. Can you do 1.50?",
+      qcn: "你的价格有点高，1.5 能做吗？",
+      need: [
+        ["understand", "sorry", "can't", "cannot", "too low", "bottom", "hard"],
+        ["2000", "3000", "5000", "quantity", "order", "more"],
+        ["discount", "1.6", "1.65", "offer", "free", "share"]
+      ],
+      tip: "别直接拒绝，也别直接答应。三步：先接住情绪 → 说明为什么不行 → 给一个交换条件。",
+      model: "I understand. But 1.50 is below our cost for 12 ounce canvas. If you can increase to 3,000 pieces, I can offer 1.60. That's the best I can do.",
+      mcn: "我理解。但 1.5 低于我们 12 盎司帆布的成本。如果你能加到 3000 件，我可以给到 1.6，这已经是最低了。"
+    },
+    {
+      q: "OK, sounds good. Send me the quotation. What's your email?",
+      qcn: "行，听起来不错。把报价单发我，你邮箱是多少？",
+      need: [
+        ["email", "send", "today", "tonight", "tomorrow"],
+        ["card", "whatsapp", "contact", "catalogue", "catalog"],
+        ["thank", "nice", "pleasure", "enjoy", "welcome"]
+      ],
+      tip: "收尾三件事：确认发什么、拿到联系方式、说一句好听的。少一件，这单就凉一半。",
+      model: "I'll send the quotation and our catalogue to your email today. May I also have your WhatsApp? It was nice talking to you. Enjoy the show!",
+      mcn: "我今天把报价单和目录发到你邮箱。也能加个 WhatsApp 吗？很高兴和你聊，祝你展会顺利！"
+    }
+  ]
+};
+
+/* ================= 课程结构 ================= */
+const WEEK_THEME = ["破冰与自我介绍","产品基础","报价与贸易术语","展会全流程","工艺、打样与大货","付款与合同",
+  "物流与交付","询盘与客户开发","价格谈判","视频会议与验厂","闲聊与关系","文化差异与禁忌",
+  "投诉与售后","阿里国际站与线上","老客户与返单","总复盘与实战"];
+
+const DAY_TITLE = ["破冰五句：让客户停下来","30 秒自我介绍","请客户进摊位","问需求五问","追问数量与目标价","拿联系方式 + 收尾",
+  "材质与克重","尺寸与承重","印刷工艺","颜色与包装","质量与认证","听不懂怎么办",
+  "报价五要素","阶梯价","FOB / CIF / EXW","样品与图稿","交期与产能","报价被嫌贵",
+  "展位接待","实物演示","产品对比","现场推动成交","展后跟进","体面收尾",
+  "印刷细节","特殊工艺","打样与确认样","大货生产","验货标准","装柜与出货",
+  "付款方式","单据与发票","合同条款","催定金与尾款","涨价与汇率","付款风险边界",
+  "生产周期","海运空运快递","货代与提单","清关文件","到港与延误","运费与批次",
+  "询盘回复开头","问清客户需求","报价邮件","跟进节奏","客户背调","平台与信保",
+  "客户说别人更便宜","条件式让步","比价与加值","谈僵了怎么办","确认订单","年度涨价",
+  "视频会议开场","会议中沟通","客户验厂","会议收尾","技术资料沟通","打消客户顾虑",
+  "见面闲聊","聊国家与城市","吃饭与招待","家庭与兴趣","送机与行程","老客户关系",
+  "跨文化礼貌","中东客户","欧美客户","东南亚客户","拉美与非洲","文化差异处理",
+  "接到投诉","定责","给方案","索赔谈判","预防再发","挽回客户",
+  "店铺与产品","在线沟通","信保订单","详情页内容","看数据","线上接待收尾",
+  "返单确认","推新品","年度协议","明年涨价","客户沉默","年度感谢",
+  "展会实战开场","谈判实战","突发问题","邮件常用句","电话常用句","结课自述"];
+
+const DATA = RAW.map(function (a, i) {
+  return { id: "s" + (i + 1), d: a[0], en: a[1], ipa: a[2], cn: a[3], tag: a[4],
+           w: Math.ceil(a[0] / 6), wd: ((a[0] - 1) % 6) + 1 };
+});
+const DAY_COUNT = 96;
+const PER_DAY = 5;
+
+function dayItems(n) {
+  n = +n;
+  const out = [];
+  for (let i = 0; i < DATA.length; i++) if (DATA[i].d === n) out.push(DATA[i]);
+  return out;
+}
+function weekDays(w) { const a = []; for (let i = 1; i <= 6; i++) a.push((w - 1) * 6 + i); return a; }
+function dayTheme(n) { return WEEK_THEME[Math.ceil(n / 6) - 1] || ""; }
+function dayName(n) { return DAY_TITLE[n - 1] || ""; }
+function wdName(n) { return "周" + "一二三四五六".charAt(((n - 1) % 6)); }
+
+/* ================= 状态 ================= */
+const KEY = "xf.srs.v2";
+const OLDKEY = "xf.srs.v1";
+const IMGKEY = "xf.img.v1";
+const INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60];
+const PASS_RATIO = 0.85;
+
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function dstr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function today() { return dstr(new Date()); }
+function addDays(s, n) {
+  const p = s.split("-").map(Number);
+  return dstr(new Date(p[0], p[1] - 1, p[2] + n));
+}
+function defaultState() {
+  return { v: 2, curDay: 1, items: {}, logs: {}, wrong: {},
+           settings: { rate: 0.85, voice: "", hideEn: false } };
+}
+
+function migrateV1(st) {
+  const map = {};
+  DATA.forEach(function (it) { map[normEn(it.en)] = it.id; });
+  const out = defaultState();
+  let hit = 0;
+  Object.keys(st.items || {}).forEach(function (oldId) {
+    const old = DATA.filter(function (x) { return x.id === oldId; })[0];
+    const rec = st.items[oldId];
+    if (rec && rec.box > 0) {
+      const key = map[normEn(old ? old.en : "")];
+      if (key) { out.items[key] = rec; hit++; }
+    }
+  });
+  Object.keys(st.wrong || {}).forEach(function (oldId) {
+    const old = DATA.filter(function (x) { return x.id === oldId; })[0];
+    const key = map[normEn(old ? old.en : "")];
+    if (key) out.wrong[key] = st.wrong[oldId];
+  });
+  return { state: out, hit: hit };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      const d = defaultState();
+      s.settings = Object.assign(d.settings, s.settings || {});
+      s.items = s.items || {}; s.logs = s.logs || {}; s.wrong = s.wrong || {};
+      s.curDay = s.curDay || 1;
+      return s;
+    }
+    const old = localStorage.getItem(OLDKEY);
+    if (old) {
+      const m = migrateV1(JSON.parse(old));
+      try { localStorage.setItem(KEY, JSON.stringify(m.state)); } catch (e) {}
+      return m.state;
+    }
+  } catch (e) {}
+  return defaultState();
+}
+function saveState(S) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ================= 排期 ================= */
+function stOf(S, id) {
+  if (!S.items[id]) S.items[id] = { box: 0, due: today(), seen: 0, ok: 0, bad: 0, last: "" };
+  return S.items[id];
+}
+function ensureLog(S, day) {
+  if (!S.logs[day]) S.logs[day] = { learn: [], rev: [], dict: { total: 0, right: 0 }, check: false };
+  return S.logs[day];
+}
+function schedule(S, id, ok) {
+  const s = stOf(S, id);
+  s.seen++;
+  if (ok) { s.box = Math.min(s.box + 1, INTERVALS.length - 1); s.ok++; }
+  else { s.box = 1; s.bad++; }
+  s.due = addDays(today(), INTERVALS[s.box]);
+  s.last = today();
+  return s;
+}
+function markWrong(S, id, user) {
+  const w = S.wrong[id] || { count: 0, last: "", lastUser: "" };
+  w.count++; w.last = today(); w.lastUser = user || "";
+  S.wrong[id] = w;
+}
+function clearWrong(S, id) { delete S.wrong[id]; }
+
+function dueList(S) {
+  const t = today();
+  return DATA.filter(function (it) {
+    const s = S.items[it.id];
+    return s && s.box > 0 && s.due <= t;
+  }).sort(function (a, b) {
+    const wa = (S.wrong[a.id] || {}).count || 0, wb = (S.wrong[b.id] || {}).count || 0;
+    if (wb !== wa) return wb - wa;
+    return S.items[a.id].due < S.items[b.id].due ? -1 : 1;
+  });
+}
+function curDay(S) {
+  let d = Math.max(1, Math.min(DAY_COUNT, S.curDay || 1));
+  return d;
+}
+function dayDone(S, n) {
+  const items = dayItems(n);
+  return items.length > 0 && items.every(function (it) {
+    return S.items[it.id] && S.items[it.id].box > 0;
+  });
+}
+function dayStart(S, n) {
+  const items = dayItems(n);
+  return items.filter(function (it) { return !(S.items[it.id] && S.items[it.id].box > 0); });
+}
+/* 当天 5 句学完：记下完成日，但不立刻跳到下一天 */
+function markDay(S) {
+  const d = curDay(S);
+  if (dayDone(S, d)) { S.doneDay = d; S.doneDate = today(); }
+  return d;
+}
+/* 跨自然日才自动进入下一天：昨天学完了，今天打开自动往前 */
+function syncDay(S) {
+  const d = curDay(S);
+  if (S.doneDay === d && S.doneDate && S.doneDate < today() && d < DAY_COUNT) {
+    S.curDay = d + 1; S.doneDay = null; S.doneDate = "";
+    saveState(S);
+    return true;
+  }
+  return false;
+}
+/* 手动进入下一天 */
+function nextDay(S) {
+  const d = curDay(S);
+  if (d >= DAY_COUNT) return d;
+  S.curDay = d + 1; S.doneDay = null; S.doneDate = "";
+  return S.curDay;
+}
+
+/* 完成任务后自动推进学习日 */
+function advanceDay(S) {
+  let d = curDay(S), guard = 0;
+  while (d < DAY_COUNT && dayDone(S, d) && guard++ < DAY_COUNT) d++;
+  S.curDay = d;
+  return d;
+}
+
+/* ================= 默写评分 ================= */
+function normEn(s) {
+  return (s || "").toLowerCase().replace(/[’‘]/g, "'")
+    .replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function toWords(s) { const n = normEn(s); return n ? n.split(" ") : []; }
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = [], cur = [];
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+function alignDiff(t, u) {
+  const m = t.length, n = u.length, dp = [];
+  for (let i = 0; i <= m; i++) dp.push(new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--)
+    for (let j = n - 1; j >= 0; j--)
+      dp[i][j] = t[i] === u[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < m && j < n) {
+    if (t[i] === u[j]) { out.push({ w: t[i], s: "ok" }); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push({ w: t[i], s: "miss" }); i++; }
+    else { out.push({ w: u[j], s: "bad" }); j++; }
+  }
+  while (i < m) { out.push({ w: t[i], s: "miss" }); i++; }
+  while (j < n) { out.push({ w: u[j], s: "bad" }); j++; }
+  return out;
+}
+function grade(user, target) {
+  const u = toWords(user), t = toWords(target);
+  if (!t.length) return { ratio: 0, pass: false, diff: [] };
+  const ratio = Math.max(0, 1 - lev(u, t) / t.length);
+  return { ratio: ratio, pass: ratio >= PASS_RATIO, diff: alignDiff(t, u) };
+}
+
+/* 正式课程 480 句（d=0 的语法例句单列，不计入课程总数） */
+const CORE = DATA.filter(function (x) { return x.d > 0; });
+
+/* ================= 统计 ================= */
+function dictPoolSize(S) {
+  const log = ensureLog(S, today());
+  const set = {};
+  dayItems(curDay(S)).forEach(function (it) { set[it.id] = 1; });
+  (log.learn || []).concat(log.rev || []).forEach(function (id) { set[id] = 1; });
+  Object.keys(S.wrong || {}).forEach(function (id) { set[id] = 1; });
+  if (!Object.keys(set).length) Object.keys(S.items).forEach(function (id) { if (S.items[id].box > 0) set[id] = 1; });
+  return Object.keys(set).length;
+}
+function progress(S) {
+  const log = ensureLog(S, today());
+  const d = curDay(S);
+  const items = dayItems(d);
+  const newDone = items.filter(function (it) { return S.items[it.id] && S.items[it.id].box > 0; }).length;
+  const newTarget = items.length || PER_DAY;
+  const due = dueList(S).length;
+  const revDone = (log.rev || []).length;
+  const revTarget = Math.max(due, revDone);
+  const pool = dictPoolSize(S);
+  const dictTarget = Math.min(10, Math.max(1, pool || 10));
+  const dict = log.dict.total || 0;
+
+  const comps = [];
+  if (newTarget) comps.push([0.45, Math.min(1, newDone / newTarget)]);
+  if (revTarget) comps.push([0.30, Math.min(1, revDone / revTarget)]);
+  comps.push([0.25, Math.min(1, dict / dictTarget)]);
+  const tw = comps.reduce(function (a, c) { return a + c[0]; }, 0);
+  const got = comps.reduce(function (a, c) { return a + c[0] * c[1]; }, 0);
+
+  return { pct: tw ? Math.round(got / tw * 100) : 0,
+           day: d, dayTitle: dayName(d), theme: dayTheme(d),
+           newDone: newDone, newTarget: newTarget, due: revTarget, revDone: revDone,
+           dict: dict, dictTarget: dictTarget, check: !!log.check };
+}
+function streak(S) {
+  let n = 0, d = today();
+  const empty = function (k) {
+    const l = S.logs[k];
+    if (!l) return true;
+    return !l.check && !(l.learn || []).length && !(l.rev || []).length && !((l.dict || {}).total);
+  };
+  if (empty(d)) d = addDays(d, -1);
+  while (!empty(d) && n < 4000) { n++; d = addDays(d, -1); }
+  return n;
+}
+function mastery(S) {
+  const arr = [{ k: "未学", c: 0 }, { k: "初识", c: 0 }, { k: "熟悉", c: 0 }, { k: "掌握", c: 0 }, { k: "牢固", c: 0 }];
+  CORE.forEach(function (it) {
+    const s = S.items[it.id];
+    if (!s) return arr[0].c++;
+    if (s.box <= 1) return arr[1].c++;
+    if (s.box <= 3) return arr[2].c++;
+    if (s.box <= 5) return arr[3].c++;
+    arr[4].c++;
+  });
+  return arr;
+}
+function wrongList(S) {
+  return Object.keys(S.wrong).map(function (id) {
+    const w = S.wrong[id];
+    const it = DATA.filter(function (x) { return x.id === id; })[0];
+    return { id: id, it: it, count: w.count, last: w.last, lastUser: w.lastUser };
+  }).filter(function (x) { return x.it; }).sort(function (a, b) { return b.count - a.count; });
+}
+function learnedCount(S) {
+  return DATA.filter(function (it) { return S.items[it.id] && S.items[it.id].box > 0; }).length;
+}
+
+/* ================= 运行时 ================= */
+var S = loadState();
+syncDay(S);
+var view = "today";
+var queue = [], qi = 0;
+var dq = [], di = 0, dState = null, dHint = 0;
+var IMG = {};
+var finishInfo = null;
+try { IMG = JSON.parse(localStorage.getItem(IMGKEY) || "{}"); } catch (e) { IMG = {}; }
+
+window.onerror = function (msg, src, line) {
+  try {
+    var d = document.createElement("div");
+    d.className = "banner danger";
+    d.style.cssText = "position:fixed;top:58px;left:8px;right:8px;z-index:999";
+    d.textContent = "脚本报错：" + msg + "（第 " + line + " 行）";
+    document.body.appendChild(d);
+  } catch (e) {}
+};
+
+const $ = function (s) { return document.querySelector(s); };
+const esc = function (s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+};
+function save() { saveState(S); }
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.classList.remove("show"); }, 1900);
+}
+function q(en) { return esc(en).replace(/'/g, "\'"); }
+
+/* ---------- 语音 ---------- */
+var VOICES = [];
+function loadVoices() {
+  try { VOICES = window.speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); }); } catch (e) { VOICES = []; }
+}
+if (window.speechSynthesis) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+function speak(text, rate) {
+  if (!window.speechSynthesis) { toast("这个浏览器不支持朗读，换 Chrome/Safari"); return; }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = rate || S.settings.rate || 0.85;
+    let v = null;
+    if (S.settings.voice) v = VOICES.filter(function (x) { return x.name === S.settings.voice; })[0];
+    if (!v) v = VOICES.filter(function (x) { return /en-US/i.test(x.lang); })[0] || VOICES[0];
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch (e) { toast("朗读失败"); }
+}
+
+/* ---------- 图片 ---------- */
+function saveImg(id, dataUrl) {
+  IMG[id] = dataUrl;
+  try { localStorage.setItem(IMGKEY, JSON.stringify(IMG)); }
+  catch (e) { delete IMG[id]; toast("空间不足，这张图没存下来"); }
+}
+function pickImg(id) {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = function () {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      const im = new Image();
+      im.onload = function () {
+        const max = 900; let w = im.width, h = im.height;
+        if (w > max) { h = Math.round(h * max / w); w = max; }
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(im, 0, 0, w, h);
+        saveImg(id, cv.toDataURL("image/jpeg", 0.72));
+        render(); toast("配图已保存");
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+/* ---------- 组件 ---------- */
+function ring(pct, sub) {
+  const C = 2 * Math.PI * 40;
+  return '<div class="ring"><svg width="92" height="92">' +
+    '<circle cx="46" cy="46" r="40" fill="none" stroke="#EDE6D8" stroke-width="9"></circle>' +
+    '<circle cx="46" cy="46" r="40" fill="none" stroke="#B4633C" stroke-width="9" stroke-linecap="round" ' +
+    'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '"></circle>' +
+    '</svg><div class="num"><span>' + pct + '%</span><small>' + (sub || "") + '</small></div></div>';
+}
+function badge(n) { return n > 0 ? '<i class="badge">' + (n > 99 ? "99+" : n) + '</i>' : ""; }
+function rowList(list, withSpeak) {
+  return '<div class="list">' + list.map(function (it) {
+    return '<div class="item">' +
+      '<div class="l" style="cursor:pointer" onclick="openItem(\'' + it.id + '\')">' +
+      '<div class="en-s">' + esc(it.en) + '</div>' +
+      '<div class="cn-s">' + esc(it.cn) + '</div></div>' +
+      (withSpeak ? '<button class="speak" style="width:32px;height:32px;flex:0 0 32px;font-size:14px" ' +
+        'onclick="speak(\'' + q(it.en) + '\')">🔊</button>' : '') +
+      '</div>';
+  }).join("") + '</div>';
+}
+
+/* ================= 今日 ================= */
+function renderToday() {
+  const p = progress(S), st = streak(S), due = dueList(S);
+  const todo = dayStart(S, p.day);
+  const y = addDays(today(), -1), ylog = S.logs[y];
+
+  let h = "";
+  if (!ylog || (!ylog.check && !(ylog.learn || []).length && !(ylog.rev || []).length)) {
+    h += '<div class="banner danger"><span>⚠️</span><div><b>昨天没有学习记录。</b><br>不用补，今天把第 ' + p.day + ' 天做完就接上了。断一天不掉级，断一周才真的会忘。</div></div>';
+  } else if (p.pct < 100) {
+    h += '<div class="banner warn"><span>⏳</span><div>今天还差：' +
+      (todo.length ? "新学 " + todo.length + " 句 · " : "") +
+      (due.length ? "复习 " + due.length + " 句 · " : "") +
+      (p.dict < p.dictTarget ? "默写 " + (p.dictTarget - p.dict) + " 句" : "") +
+      '，约 ' + Math.max(5, Math.round(todo.length * 2.2 + due.length * 0.9 + Math.max(0, p.dictTarget - p.dict) * 0.8)) + ' 分钟。</div></div>';
+  } else {
+    h += '<div class="banner info"><span>✅</span><div>第 ' + p.day + ' 天完成，连续 ' + st + ' 天。<b>建议到此为止</b>——多学不加深记忆，只会压明天的复习量。</div></div>';
+  }
+
+  h += '<div style="margin:10px 0"><div class="todo" style="background:#fff;border:1px solid #E6DBC8;border-radius:14px;padding:12px 13px" data-v="schedule" onclick="go(this.getAttribute(&#39;data-v&#39;))">' +
+    '<div class="ico">📚</div><div class="txt"><b>全部课程总览 · 96 天 / 480 句</b>' +
+    '<small>16 周全景：每天学哪 5 句、已学到哪、还剩多少</small></div><span class="tiny">›</span></div></div>';
+
+  h += '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start">' +
+    '<div><div style="font-size:11.5px;color:#B4633C;font-weight:700;letter-spacing:.5px">第 ' + p.day + ' / ' + DAY_COUNT + ' 天 · 第 ' + Math.ceil(p.day / 6) + ' 周</div>' +
+    '<div style="font-size:17px;font-weight:700;margin:2px 0 2px">' + dayName(p.day) + '</div>' +
+    '<div class="muted">' + p.theme + '</div></div>' + ring(p.pct, "今日完成") + '</div>' +
+    '<div class="bar" style="margin-top:12px"><i style="width:' + Math.round((p.day - 1) / DAY_COUNT * 100) + '%"></i></div>' +
+    '<div class="tiny" style="margin-top:6px">课程进度 ' + (p.day - 1) + '/' + DAY_COUNT + ' 天 · 累计学过 ' + learnedCount(S) + '/' + CORE.length + ' 句 · 连续 ' + st + ' 天</div></div>';
+
+  h += '<div class="card"><h2 class="t">今天要学 · ' + todo.length + ' 句</h2>' +
+    (todo.length ? rowList(todo, true) : '<div class="muted">第 ' + p.day + ' 天的句子已经学完。</div>') +
+    '<div style="margin-top:12px">' +
+    (todo.length
+      ? '<button class="btn block terra" onclick="startLearn(\'day\')">开始学这 ' + todo.length + ' 句</button>'
+      : '<button class="btn block" onclick="goNextDay()">进入第 ' + Math.min(DAY_COUNT, p.day + 1) + ' 天</button>') +
+    '</div></div>';
+
+  if (due.length) {
+    h += '<div class="card"><h2 class="t">今天要复习 · ' + due.length + ' 句</h2>' +
+      rowList(due.slice(0, 5), true) +
+      (due.length > 5 ? '<div class="tiny" style="margin-top:8px">还有 ' + (due.length - 5) + ' 句到期，进学习时一起过。</div>' : '') +
+      '<div style="margin-top:12px"><button class="btn block ghost" onclick="startLearn(\'review\')">开始复习</button></div></div>';
+  }
+
+  h += '<div class="card"><h2 class="t">今日三件事</h2>';
+  h += '<div class="todo' + (todo.length === 0 ? " done" : "") + '"><div class="ico">🆕</div><div class="txt"><b>新学 ' + p.newDone + '/' + p.newTarget + ' 句</b><small>第 ' + p.day + ' 天的 5 句</small></div>' +
+    (todo.length ? '<span class="pill due">待学</span>' : '<span class="pill ok">完成</span>') + '</div>';
+  h += '<div class="todo' + (p.due === 0 || p.revDone >= p.due ? " done" : "") + '"><div class="ico">🔁</div><div class="txt"><b>复习 ' + p.revDone + '/' + p.due + ' 句</b><small>' + (p.due ? "按 1-2-4-7-15 天排出" : "今天没有到期的") + '</small></div>' +
+    (p.due === 0 ? '<span class="pill">无</span>' : (p.revDone >= p.due ? '<span class="pill ok">完成</span>' : '<span class="pill due">待复习</span>')) + '</div>';
+  h += '<div class="todo' + (p.dict >= p.dictTarget ? " done" : "") + '"><div class="ico">✍️</div><div class="txt"><b>默写 ' + p.dict + '/' + p.dictTarget + ' 句</b><small>看中文写英文，错了自动进错题本</small></div>' +
+    (p.dict >= p.dictTarget ? '<span class="pill ok">完成</span>' : '<button class="btn sm gray" onclick="startDict(\'mix\')">去默写</button>') + '</div>';
+  h += '</div>';
+
+  if (p.day <= 21) {
+    h += '<div class="card"><h2 class="t">打地基</h2>' +
+      '<div class="muted" style="margin-bottom:6px">前 3 周每天 3 分钟音标 + 3 分钟语法，21 天把地基打完。</div>' +
+      phonEntry() + gramEntry() + '</div>';
+  }
+
+  h += '<div class="card"><h2 class="t">打卡</h2>' +
+    '<div class="muted" style="margin-bottom:10px">完成任意一项即可打卡，连续天数会记录在统计里。</div>' +
+    '<button class="btn block ' + (p.check ? "gray" : "terra") + '" onclick="doCheck()">' + (p.check ? "今天已打卡 ✓（点此取消）" : "打 卡") + '</button></div>';
+  return h;
+}
+function goNextDay() {
+  const d = nextDay(S);
+  queue = []; qi = 0; finishInfo = null;
+  save(); go("today"); toast("已进入第 " + d + " 天");
+}
+function doCheck() {
+  const log = ensureLog(S, today());
+  log.check = !log.check;
+  save(); render(); toast(log.check ? "打卡成功" : "已取消");
+}
+
+/* ================= 学习卡 ================= */
+function startLearn(mode) {
+  const log = ensureLog(S, today());
+  let qs = [];
+  if (mode !== "review") {
+    dayStart(S, curDay(S)).forEach(function (it) { qs.push({ it: it, isNew: true }); });
+  }
+  dueList(S).forEach(function (it) { qs.push({ it: it, isNew: false }); });
+  qs = qs.filter(function (x, i, a) { return a.findIndex(function (y) { return y.it.id === x.it.id; }) === i; });
+  if (!qs.length) { toast("今天的句子都学完了"); return; }
+  queue = qs; qi = 0; finishInfo = null; view = "learn"; render();
+}
+
+function renderLearn() {
+  if (!queue.length) return renderToday();
+  if (qi >= queue.length) {
+    const fi = finishInfo || { day: curDay(S), nNew: 0, nRev: 0 };
+    return '<div class="card center"><div style="font-size:34px;margin:6px 0 4px">🎯</div>' +
+      '<div style="font-size:16px;font-weight:700;margin-bottom:6px">这一轮走完了</div>' +
+      '<div class="muted" style="margin-bottom:16px">本轮：新学 ' + fi.nNew + ' 句，复习 ' + fi.nRev + ' 句。<br>现在去默写——写不出来的，才是没记住的。</div>' +
+      '<button class="btn block terra" onclick="startDict(\'mix\')">去默写</button>' +
+      '<div style="height:8px"></div><button class="btn block" onclick="goNextDay()">进入第 ' + Math.min(DAY_COUNT, curDay(S) + 1) + ' 天</button>' +
+      '<div style="height:8px"></div><button class="btn block ghost" onclick="queue=[];go(\'today\')">回今日</button></div>';
+  }
+  const cur = queue[qi].it, st = stOf(S, cur.id), img = IMG[cur.id];
+  let h = '<div class="card study">';
+  h += '<div class="meta"><span class="tag">第 ' + cur.d + ' 天 · ' + cur.tag + '</span>' +
+    '<span>' + (queue[qi].isNew ? "新学" : "复习·第" + st.box + "格") + ' · 第 ' + (qi + 1) + '/' + queue.length + ' 张</span></div>';
+  h += '<div class="en' + (S.settings.hideEn ? " hide" : "") + '">' + highlightEn(cur.en) + '</div>';
+  h += '<div class="ipa">' + esc(cur.ipa) + '</div>';
+  h += '<div class="cn">' + esc(cur.cn) + '</div>';
+  h += '<div class="use"><b>用在哪</b><span>' + esc(cur.use) + '</span></div>';
+  h += '<div class="pat"><b>句型</b><code>' + esc(cur.pat.f) + '</code>' +
+    '<div class="pn">' + esc(cur.pat.n) + '</div>' +
+    '<div class="ps">换着说：' + esc(cur.pat.s) + '</div></div>';
+  h += '<div class="imgbox">' + (img ? '<img src="' + img + '">'
+    : '<div class="ph" onclick="pickImg(\'' + cur.id + '\')">＋ 传一张你的产品/展位照片，后面对着图说这一句</div>') + '</div>';
+  h += '<div class="row"><button class="speak" onclick="speak(\'' + q(cur.en) + '\')">🔊</button>' +
+    '<button class="btn ghost sm" onclick="speakSlow()">慢速</button>' +
+    '<button class="btn ghost sm" onclick="toggleHide()">' + (S.settings.hideEn ? "显示英文" : "遮住英文") + '</button>' +
+    '<div class="spacer"></div><button class="btn ghost sm" onclick="pickImg(\'' + cur.id + '\')">' + (img ? "换图" : "+ 配图") + '</button></div>';
+  h += '<div class="judge">' +
+    '<button class="btn b1" onclick="judge(\'bad\')">不认识</button>' +
+    '<button class="btn b2" onclick="judge(\'mid\')">有点印象</button>' +
+    '<button class="btn b3" onclick="judge(\'ok\')">会了</button></div>';
+  h += '<div class="tiny center" style="margin-top:10px">会了 → 隔 ' + INTERVALS[Math.min(st.box + 1, 7)] + ' 天再见；不认识 → 明天再来</div>';
+  return h + '</div>';
+}
+function speakSlow() {
+  if (!queue.length || qi >= queue.length) return;
+  speak(queue[qi].it.en, 0.6);
+}
+function toggleHide() { S.settings.hideEn = !S.settings.hideEn; save(); render(); }
+
+function judge(kind) {
+  if (!queue.length || qi >= queue.length) return;
+  const cur = queue[qi].it, isNew = queue[qi].isNew;
+  const st = stOf(S, cur.id);
+  if (kind === "ok") schedule(S, cur.id, true);
+  else if (kind === "bad") { schedule(S, cur.id, false); if (!isNew) markWrong(S, cur.id, ""); }
+  else { st.seen++; st.box = Math.max(1, st.box); st.due = addDays(today(), 1); st.last = today(); }
+  const log = ensureLog(S, today());
+  const bucket = isNew ? log.learn : log.rev;
+  if (bucket.indexOf(cur.id) < 0) bucket.push(cur.id);
+  const dayBefore = curDay(S);
+  qi++;
+  if (qi >= queue.length) {
+    let nn = 0;
+    queue.forEach(function (x) { if (x.isNew) nn++; });
+    finishInfo = { day: dayBefore, nNew: nn, nRev: queue.length - nn };
+  }
+  save(); render();
+  if (qi < queue.length && queue[qi].isNew) speak(queue[qi].it.en);
+}
+
+/* ================= 逐句增强：关键词 / 场景 / 句型 ================= */
+const STOP = {};
+("a an the is are am was were be been being do does did to of in on at for with from by and or but if we you i it " +
+ "this that these those my your our their he she they me us him her them can could will would shall should may might " +
+ "must have has had not no yes so very just please hi hello thanks thank there here what which how when where who why " +
+ "all any some more most than then too also up down out off over about than s t re ve ll d m one " +
+ "sir madam i'm it's that's we're you're they're there's let's don't can't won't isn't aren't haven't hasn't " +
+ "didn't doesn't wouldn't couldn't shouldn't i'll we'll you'll i've we've you've").split(" ").forEach(function (w) { STOP[w] = 1; });
+
+/* 场景：按标签给「用在哪」 */
+const USE = {
+  "破冰": "展会/门店第一次接触，客户停在展位前的那 10 秒",
+  "介绍": "自我介绍、递名片、说明「我们是工厂不是贸易商」时",
+  "问需求": "第一次沟通，先摸清客户要什么，别急着报价",
+  "产品": "介绍材质、克重、尺寸、颜色、包装等具体参数时",
+  "工艺": "解释印刷、刺绣、覆膜这些工艺差别和价格差异时",
+  "质量": "客户担心质量、要验货、要认证报告时",
+  "救场": "听不懂、说不出来、需要拖时间的时候——这几句能救场",
+  "报价": "报单价、报起订量、谈 FOB/CIF、说明报价有效期时",
+  "交期": "谈打样时间、生产周期、能不能赶上客户的档期时",
+  "谈判": "客户压价、拿别家比价、要折扣的时候",
+  "成交": "客户点头了，把口头同意变成订单的那一刻",
+  "跟进": "展会后、报价后、样品寄出后的跟进",
+  "收尾": "结束对话、送客、让客户记住你的最后一句",
+  "物流": "谈海运空运、订舱、提单、清关文件时",
+  "付款": "谈定金尾款、信用证、单据、催款时",
+  "询盘": "回复阿里国际站询盘、写第一封报价邮件时",
+  "背调": "判断客户是贸易商还是品牌、规模多大、值不值得投入",
+  "线上": "平台店铺、在线聊天、信保订单、详情页",
+  "会议": "视频会议、线上验厂、技术沟通",
+  "验厂": "客户到厂参观或第三方审厂时",
+  "技术": "对着图纸谈尺寸、位置、修改",
+  "闲聊": "展会间隙、吃饭、接送路上的寒暄——关系就是这么建立的",
+  "关系": "维护老客户、把生意做成朋友",
+  "文化": "涉及宗教、假期、面子、禁忌的时候，说错会伤生意",
+  "投诉": "客户投诉质量、延误、短装时的第一反应",
+  "售后": "给解决方案、谈索赔、返修补货",
+  "返单": "老客户返单、推新品、签年度协议",
+  "邮件": "邮件开头、结尾的固定句，直接套",
+  "电话": "电话沟通、信号不好、要改邮件时",
+  "应急": "突发问题、需要说明情况、要客户配合时",
+  "实战": "展会现场综合运用，一整套连着说",
+  "结课": "复盘与自我表达，也是面试/自我介绍的好句子",
+  "语法": "语法专项：把句子结构练成条件反射，换词就能用"
+};
+const USE_DEF = "日常业务沟通通用";
+
+/* 句型库：按顺序匹配，第一条命中即用 */
+const RULES = [
+  { re: /^(hi|hello),?\s+welcome to/,
+    f: "Hi, + Welcome to + 地点.（招呼 + 请进来，两句连用）", n: "展会最常用的开场组合，一句招呼一句请进",
+    s: "Hello, welcome to our booth. / Hi, come in please." },
+  { re: /^hi\b|^hello\b|^good (morning|afternoon|evening)\b/,
+    f: "Hi / Good morning + 对方（sir / madam / 名字）.", n: "招呼语，句尾可加对方称呼显得尊重",
+    s: "把 Hi 换成 Good morning（上午）/ Good afternoon（下午）" },
+  { re: /^nice to meet you|^nice talking|^it was (nice|a pleasure)/,
+    f: "Nice to meet you. / It was nice talking to you.", n: "固定寒暄，不用改结构，换个场合也能用",
+    s: "正式一点：It was a pleasure meeting you." },
+  { re: /^thank you|^thanks\b/,
+    f: "Thank you for + 名词 / 动名词.", n: "致谢必须带 for + 具体事由，比单说 Thank you 真诚得多",
+    s: "for your time / for your inquiry / for your patience" },
+  { re: /^sorry|^i'm sorry/,
+    f: "Sorry, + 说明（我英语不好 / 出问题了）.", n: "先致歉再说明，对方会立刻放慢语速",
+    s: "Sorry, I didn't catch that. / Sorry for the delay." },
+  { re: /^welcome to/,
+    f: "Welcome to + 地点（our booth / our factory）.", n: "欢迎句，把人往里请",
+    s: "Welcome to our booth. / Welcome to our factory." },
+  { re: /^here is|^here are/,
+    f: "Here is + 单数名词 / Here are + 复数名词.", n: "递东西、给资料时用，比 give you 自然",
+    s: "Here is my card. / Here are our samples." },
+  { re: /^(this|that) is\b/,
+    f: "This is + 名词（我们的新款 / 我们的工厂）.", n: "介绍人、事、物的万能句",
+    s: "This is our best seller. / This is my colleague, Lily." },
+  { re: /^(this|that) one is made of/,
+    f: "This one is made of + 材质.", n: "报材质用，比 It's 更指向具体那一款",
+    s: "This one is made of recycled cotton. / ... of leather." },
+  { re: /^(this|that) one\b/,
+    f: "This one + is / costs + ..., but + ....", n: "两款对比：先夸优点，再点短板，客户反而更信你",
+    s: "This one is cheaper, but thinner. / costs more, but lasts longer." },
+  { re: /^that's|^that is\b/,
+    f: "That's + 形容词 + for us.（对我们来说……）", n: "表达立场，不硬顶，留余地",
+    s: "That's a little too low for us. / That's fine." },
+  { re: /^it's|^it is\b|^it was\b/,
+    f: "It's + 材质 / 形容词.", n: "描述产品属性、评价事情",
+    s: "It's 100% cotton. / It's a little expensive." },
+  { re: /^i'm\b|^i am\b/,
+    f: "I'm + 名字 + from + 公司.", n: "自我介绍第一句，报名字和出处",
+    s: "I'm Lily from Xiangfu Bags." },
+  { re: /^i'll|^i will\b/,
+    f: "I'll + 动词原形 + 时间.", n: "当场承诺，给对方确定感",
+    s: "I'll send you the quotation today. / I'll call you back." },
+  { re: /^i (can|could|need|have|like|know|hope|understand|recommend|respect|value|am)\b/,
+    f: "I + 动词 + 宾语.", n: "表达自己的判断和打算，别怕用 I",
+    s: "I recommend this one. / I understand your position." },
+  { re: /^we have been|^i have been/,
+    f: "We have been + 状态/doing + for + 时间.", n: "现在完成时：强调「持续了多久」，做外贸最常用",
+    s: "We have been making bags for 8 years. / We have worked with them since 2020." },
+  { re: /^we (have|haven't|have not)\b/,
+    f: "We have + 过去分词. / We haven't + 过去分词 + yet.", n: "现在完成时：已经/还没做完",
+    s: "The deposit has not arrived yet." },
+  { re: /^we (can't|cannot|don't|do not|didn't|won't|will not)\b/,
+    f: "We can't / don't + 动词原形.", n: "划边界。语气要软，先给理由再拒绝",
+    s: "We can't accept 100% after delivery." },
+  { re: /^we (can|could|will|would|shall)\b/,
+    f: "We can + 动词原形.（我们能做到……）", n: "给承诺、给方案，客户最爱听这句",
+    s: "We can ship it in 25 days. / We can give you 3%." },
+  { re: /^we (are|were)\b/,
+    f: "We are a + 名词（工厂 / 制造商 / 贸易公司）.", n: "亮身份，一句话说清你是谁",
+    s: "We are a bag manufacturer in Wenzhou. / We are a trading company." },
+  { re: /^we\b/,
+    f: "We + 动词 + 宾语.", n: "陈述自家做法，主语永远是 We，比 I 更有分量",
+    s: "We mainly export to Europe. / We accept T/T." },
+  { re: /^our\b/,
+    f: "Our + 名词 + is/are + 数字 / 形容词.", n: "报参数：产能、起订量、交期、价格都套这个",
+    s: "Our lead time is 30 days. / Our price is 1.65 dollars." },
+  { re: /^the \w+ is\b/,
+    f: "The + 名词 + is + 数字 / 形容词.", n: "说明具体项：尺寸、重量、价格、时间",
+    s: "The weight is 12 ounce. / The MOQ is 500 pieces." },
+  { re: /^the \w+ (has|have|had|will|would|can|could|was|were|does|do|will not|has not|have not)\b/,
+    f: "The + 名词 + 助动词 + 动词.", n: "说明进展或状态：已到港、会延误、还没付款",
+    s: "The goods have arrived. / The container will be delayed." },
+  { re: /^the\b/,
+    f: "The + 名词 + 动词 + 宾语.", n: "主语是具体的东西（货、价格、交期），直接陈述",
+    s: "The printing will not fade. / The price includes printing." },
+  { re: /^your\b/,
+    f: "Your + 名词 + is + 形容词（比较级 + than + 对象）.", n: "谈客户的情况，或用比较级压价/解释",
+    s: "Your price is higher than another supplier." },
+  { re: /^please\b/,
+    f: "Please + 动词原形.", n: "祈使句，加 please 就不生硬；邮件里最常用",
+    s: "Please check the attachment. / Please confirm." },
+  { re: /^let me\b/,
+    f: "Let me + 动词原形.（我来……）", n: "主动承担，卡壳时最好的过渡句",
+    s: "Let me show you. / Let me check with my factory." },
+  { re: /^let's\b/,
+    f: "Let's + 动词原形.（我们一起……）", n: "把对立变成同行，谈僵时用",
+    s: "Let's find a solution. / Let's confirm the order." },
+  { re: /^if\b/,
+    f: "If + 条件（一般现在时）, 主句（can/will + 动词）.", n: "条件句：给交换条件，谈价必备",
+    s: "If you order 2,000 pieces, we can give you 5%." },
+  { re: /^may i\b/,
+    f: "May I + 动词原形?（我可以……吗？）", n: "最礼貌的请求，适合第一次见面",
+    s: "May I have your card? / May I know your name?" },
+  { re: /^can i\b/,
+    f: "Can I + 动词原形?（我能……吗？）", n: "请求许可，比 May I 随意一点",
+    s: "Can I add you on WhatsApp?" },
+  { re: /^(can|could) you\b/,
+    f: "Could you + 动词原形?（你能……吗？）", n: "礼貌请求，Could 比 Can 软",
+    s: "Could you say that again? / Could you send me the file?" },
+  { re: /^(can|could) we\b/,
+    f: "Can we + 动词原形?（我们能不能……）", n: "提议，把决定权交给对方",
+    s: "Can we meet in the middle? / Can we have a call?" },
+  { re: /^shall we\b/,
+    f: "Shall we + 动词原形?", n: "正式提议，适合邮件和老客户",
+    s: "Shall we sign an annual agreement?" },
+  { re: /^do you\b/,
+    f: "Do you + 动词原形?（你……吗？）", n: "一般疑问句，用来确认需求，答 Yes/No",
+    s: "Do you need a sample? / Do you sell online?" },
+  { re: /^are you\b/,
+    f: "Are you + 名词/形容词?（你是……吗？）", n: "确认身份或状态",
+    s: "Are you a trading company or a brand?" },
+  { re: /^is (it|this|that)\b/,
+    f: "Is it + 形容词/名词?（它是……吗？）", n: "确认细节，得到一个词的回答",
+    s: "Is it for promotion or retail?" },
+  { re: /^what\b/,
+    f: "What + 名词 + 助动词 + 主语 + 动词?（什么……）", n: "特殊疑问：问内容。语序别按中文来",
+    s: "What kind of bags are you looking for?" },
+  { re: /^which\b/,
+    f: "Which + 名词 + 助动词 + 主语?（哪一个……）", n: "给选项让对方挑，比开放问题好答",
+    s: "Which market do you sell to?" },
+  { re: /^how (many|much|long|old|far)\b/,
+    f: "How many / How much / How long + ...?（多少 / 多久）", n: "问数量、价格、时长，报价前必须问清",
+    s: "How many pieces do you need? / How long will you stay?" },
+  { re: /^how (was|is|are|were|do|did|can|does)\b/,
+    f: "How + be动词/助动词 + 主语?（……怎么样？）", n: "寒暄用，问感受和情况，回答通常是形容词",
+    s: "How was your flight? / How is the weather there?" },
+  { re: /^(when|where|who|why)\b/,
+    f: "When / Where / Who / Why + 助动词 + 主语 + 动词?", n: "特殊疑问四兄弟，句尾降调",
+    s: "When is your flight? / Where are you staying?" },
+  { re: /^(in|at|on|for|after|before|with|under)\b/,
+    f: "介词短语开头 + 逗号 + 主句.", n: "把条件/范围放前面，句子更像老外说的",
+    s: "In your culture, is it polite to ask that?" },
+  { re: /^see you\b/,
+    f: "See you + 时间 / 地点.", n: "告别句，比 Goodbye 自然，暗示还会再见",
+    s: "See you at the next fair. / See you tomorrow." },
+  { re: /^looking forward/,
+    f: "Looking forward to + 名词/动名词.", n: "邮件结尾固定句，to 后面一定跟名词或 -ing",
+    s: "Looking forward to your reply." },
+  { re: /^(best regards|kindly|happy)\b/,
+    f: "Best regards. / Kindly + 动词.", n: "邮件落款与客气请求",
+    s: "Kindly confirm the receipt." }
+];
+
+function matchRule(en) {
+  const t = en.toLowerCase();
+  for (let i = 0; i < RULES.length; i++) if (RULES[i].re.test(t)) return RULES[i];
+  return null;
+}
+
+/* 关键词：去掉虚词后的实词 */
+function keyWords(en) {
+  const out = [], seen = {};
+  const m = en.match(/[A-Za-z][A-Za-z'\-]*/g) || [];
+  m.forEach(function (w) {
+    const k0 = w.toLowerCase();
+    const k = k0.replace(/'s$/, "");
+    if (k.length < 2 || STOP[k0] || STOP[k]) return;
+    if (seen[k]) return;
+    seen[k] = 1; out.push(w);
+  });
+  return out;
+}
+
+function highlightEn(en) {
+  const safe = esc(en);
+  return safe.replace(/[A-Za-z][A-Za-z'\-]*/g, function (w) {
+    const k0 = w.toLowerCase();
+    const k = k0.replace(/'s$/, "");
+    return (k.length >= 2 && !STOP[k0] && !STOP[k]) ? '<b class="kw">' + w + '</b>' : w;
+  });
+}
+
+const KWX = { "Here is what we can do.": ["what we can do"] };
+
+function enrichAll() {
+  DATA.forEach(function (it) {
+    it.kw = KWX[it.en] || keyWords(it.en);
+    it.use = USE[it.tag] || USE_DEF;
+    const multi = /[.!?]\s+[A-Z]/.test(it.en);
+    const r = matchRule(it.en);
+    if (r) {
+      it.pat = { f: r.f, n: r.n + (multi ? "（本句是两句连用，先记前半句）" : ""), s: r.s };
+    } else if (/\?$/.test(it.en)) {
+      it.pat = { f: "助动词 + 主语 + 动词?（一般疑问句）",
+                 n: "问 Yes/No 就用这个结构，句尾上扬",
+                 s: "Do you need a sample? / Can you send the file?" };
+    } else {
+      it.pat = { f: "主语 + 动词 + 宾语.", n: "最基础的陈述句，先把主谓宾说顺",
+                 s: "把主语换成 We / The price / Our factory" };
+    }
+  });
+}
+enrichAll();
+
+/* ================= 对话评分与纠错 ================= */
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
+function numNorm(t) {
+  let s = " " + String(t).toLowerCase() + " ";
+  s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\s+thousand\b/g, function (m, w) { return " " + NUMW[w] * 1000 + " "; });
+  s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine)\s+hundred\b/g, function (m, w) { return " " + NUMW[w] * 100 + " "; });
+  s = s.replace(/one point six five/g, "1.65").replace(/one point six/g, "1.6")
+    .replace(/one point five five/g, "1.55").replace(/one point seven/g, "1.7")
+    .replace(/one point eight/g, "1.8").replace(/one point five/g, "1.5");
+  return s;
+}
+
+function flat(t) {
+  return numNorm(t).replace(/,/g, "").replace(/[^a-z0-9.\s']/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function saidHas(said, alt) {
+  return said.indexOf(flat(alt)) >= 0;
+}
+
+/* 常见错误规则：命中即给改法和原因 */
+const ERR_RULES = [
+  { re: /\bhow much (pieces|bags|pcs|units|cartons)\b/, fix: "how many pieces", why: "pieces 可数，用 how many；how much 只用于价格或不可数名词" },
+  { re: /\b(\d{2,})\s+piece\b/, fix: "$1 pieces", why: "数字后面的可数名词必须用复数，500 piece 是错的" },
+  { re: /\bwe are factory\b/, fix: "we are a factory", why: "可数名词单数前要加 a / an" },
+  { re: /\bwe are manufacturer\b/, fix: "we are a manufacturer", why: "同上，a + 单数可数名词" },
+  { re: /\bi very like\b|\bvery like\b/, fix: "I like it very much", why: "very 不能直接修饰动词，要放句尾用 very much" },
+  { re: /\bwhat size you\b/, fix: "what size do you need", why: "疑问词后面要跟助动词 do，语序不能照中文" },
+  { re: /\bhow many (bag|piece|color|worker)\b/, fix: "how many bags / pieces / colors / workers", why: "how many 后面接可数名词复数" },
+  { re: /\bprice is (very )?cheap\b/, fix: "the price is low", why: "cheap 形容东西便宜，形容价格低要用 low" },
+  { re: /\b(he|she|it) don't\b/, fix: "he / she / it doesn't", why: "第三人称单数用 doesn't" },
+  { re: /\bi am agree\b|\bi am agree with\b/, fix: "I agree", why: "agree 本身就是动词，不用 be 动词" },
+  { re: /\bmore cheaper\b|\bmore better\b/, fix: "cheaper / better", why: "比较级不能加 more 又加 -er，选一个" },
+  { re: /\bmy english is (very )?poor\b/, fix: "my English is not very good", why: "poor 显得过于自贬，老外更常说 not very good" },
+  { re: /\bhow to say\b/, fix: "how do you say", why: "疑问句要有助动词 do" },
+  { re: /\bno have\b|\bnot have any\b/, fix: "don't have", why: "否定要用助动词 don't + 动词原形" },
+  { re: /\bopen (the )?price\b/, fix: "give me your best price", why: "中文「开盘价」直译不成立" },
+  { re: /\bcan you give me (a )?(cheap|low) price\b/, fix: "could you offer a better price", why: "压价时用 better price 更得体，cheap 会让对方觉得你在贬低产品" },
+  { re: /\b(very much) (cheap|expensive)\b/, fix: "much cheaper / far more expensive", why: "程度副词不能修饰原级形容词" },
+  { re: /\bwait you\b|\bwait for you reply\b/, fix: "waiting for your reply", why: "等待某物用 wait for；邮件结尾用 waiting for your reply" }
+];
+
+function checkGrammar(said) {
+  const s = " " + flat(said) + " ";
+  const out = [];
+  const orig = " " + String(said) + " ";
+  ERR_RULES.forEach(function (r) {
+    const m = s.match(r.re);
+    if (m) {
+      const m2 = orig.match(new RegExp(r.re.source, "i"));
+      const shown = m2 ? m2[0] : m[0];
+      let fix = r.fix.replace(/\$1/g, (m2 && m2[1]) || m[1] || "");
+      out.push({ say: shown.trim(), fix: fix, why: r.why });
+    }
+  });
+  return out;
+}
+
+function turnScore(round, said) {
+  const s = " " + flat(said) + " ";
+  const groups = round.need.map(function (g) {
+    const hit = g.some(function (alt) { return saidHas(s, alt); });
+    return { ok: hit, alts: g };
+  });
+  const hitN = groups.filter(function (g) { return g.ok; }).length;
+  return { groups: groups, hit: hitN, total: groups.length, words: flat(said).split(" ").filter(Boolean).length };
+}
+
+function evalAll(hist) {
+  let hit = 0, total = 0, errs = 0, short = 0, hintN = 0;
+  const rows = hist.map(function (h) {
+    const r = TALK.rounds[h.i];
+    const sc = turnScore(r, h.said);
+    const ge = checkGrammar(h.said);
+    hit += sc.hit; total += sc.total; errs += ge.length;
+    if (sc.words < 4) short++;
+    if (h.hint) hintN++;
+    return { r: r, said: h.said, sc: sc, ge: ge, hint: h.hint };
+  });
+  const cov = total ? hit / total : 0;
+  const base = Math.round(cov * 70);
+  const gScore = errs === 0 ? 30 : Math.max(0, 30 - errs * 5);
+  const score = Math.max(0, Math.min(100, base + gScore));
+
+  let advice = [];
+  if (cov < 0.6) advice.push("信息覆盖偏低：客户问的每一项（材质、克重、尺寸、数量、价格、交期）都要给到具体数字，只说「可以做」等于没答。");
+  else if (cov < 0.85) advice.push("大部分信息答到了，但还有漏项。下次开口前先在脑子里过一遍「他要的五个数字」。");
+  else advice.push("信息给得很全，客户想知道的你都答了，这是能拿单的水平。");
+  if (errs >= 4) advice.push("语法错误偏多（" + errs + " 处），先去「基础语法 5 讲」把单复数和问句语序过一遍，这两类占你错误的大半。");
+  else if (errs > 0) advice.push("有 " + errs + " 处语法小错，都是老外一听就懂的，不影响成交，但改掉更专业。");
+  if (short > 0) advice.push("有 " + short + " 轮只说了几个词。对方问的是完整问题，你也要用完整句回答，别只蹦关键词。");
+  if (hintN > 0) advice.push("用了 " + hintN + " 次提示。下次先自己说，说完再看参考说法，效果差很多。");
+
+  return { score: score, cov: Math.round(cov * 100), errs: errs, rows: rows, advice: advice };
+}
+
+/* ================= 默写 ================= */
+function startDict(mode) {
+  const log = ensureLog(S, today());
+  let pool = [], seen = {};
+  function push(it) { if (it && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } }
+  if (mode === "wrong") {
+    wrongList(S).forEach(function (w) { push(w.it); });
+  } else {
+    dayItems(curDay(S)).forEach(push);
+    (log.learn || []).forEach(function (id) { push(DATA.filter(function (x) { return x.id === id; })[0]); });
+    (log.rev || []).forEach(function (id) { push(DATA.filter(function (x) { return x.id === id; })[0]); });
+    wrongList(S).forEach(function (w) { push(w.it); });
+    if (pool.length < 5) {
+      Object.keys(S.items).forEach(function (id) {
+        const s = S.items[id];
+        if (s.box > 0 && s.box <= 4) push(DATA.filter(function (x) { return x.id === id; })[0]);
+      });
+    }
+  }
+  dq = pool.slice(0, 10);
+  if (!dq.length) { toast("还没有可默写的句子，先学今天的 5 句"); return; }
+  di = 0; dState = null; dHint = 0; view = "dict"; render();
+}
+
+function renderDict() {
+  if (!dq.length) {
+    return '<div class="card"><h2 class="t">默写</h2>' +
+      '<div class="muted" style="margin-bottom:12px">默写是整套系统里最关键的一步：主动回忆比重读十遍都有用。</div>' +
+      '<button class="btn block terra" onclick="startDict(\'mix\')">开始默写（今天所学 + 错题）</button>' +
+      '<div style="height:8px"></div>' +
+      '<button class="btn block ghost" onclick="startDict(\'wrong\')">只默错题</button>' +
+      '<hr class="sep"><div class="muted tiny">规则：只看中文写英文，音标默认隐藏。大小写、标点不计错，允许一处小拼写错误；错了自动进错题本。</div></div>';
+  }
+  if (di >= dq.length) return doneDict();
+  const cur = dq[di], r = dState;
+  let h = '<div class="card">';
+  h += '<div class="meta" style="display:flex;justify-content:space-between"><span class="tag">' + (cur.d > 0 ? "第 " + cur.d + " 天" : "语法专项") + ' · ' + cur.tag + '</span><span class="tiny">' + (di + 1) + '/' + dq.length + '</span></div>';
+  h += '<div class="cn" style="font-size:16px;font-weight:600;margin:8px 0 4px">' + esc(cur.cn) + '</div>';
+  if (dHint >= 1) h += '<div class="ipa">' + esc(cur.ipa) + '</div>';
+  if (dHint >= 2) h += '<div class="tiny" style="margin-bottom:8px">开头提示：' + esc(cur.en.split(" ").slice(0, 2).join(" ")) + ' …</div>';
+  if (!r) {
+    h += '<input type="text" id="din" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="看中文，写出英文…" onkeydown="if(event.key===\'Enter\')submitDict()">';
+    h += '<div class="row" style="margin-top:10px"><button class="btn ghost sm" onclick="dHint=(dHint>=1?0:1);render()">' + (dHint >= 1 ? "收起音标" : "看音标") + '</button>' +
+      '<button class="btn ghost sm" onclick="dHint=2;render()">提示开头</button>' +
+      '<button class="btn ghost sm" data-en="' + esc(cur.en) + '" onclick="speakEl(this)">听一遍</button>' +
+      '<div class="spacer"></div><button class="btn terra" onclick="submitDict()">提交</button></div>';
+  } else {
+    h += '<div class="diff">' + r.diff.map(function (d) {
+      return '<i class="w-' + d.s + '">' + esc(d.w) + '</i>';
+    }).join(" ") + '</div>';
+    h += '<div style="margin:8px 0 2px"><span class="' + (r.pass ? "big-ok" : "big-bad") + '">' +
+      (r.pass ? "✓ 正确" : "✗ 再记一次") + '</span> <span class="tiny">匹配度 ' + Math.round(r.ratio * 100) + '%</span></div>';
+    h += '<div class="tiny" style="margin-bottom:10px">正确原文：' + esc(cur.en) + '</div>';
+    h += '<div class="row"><button class="speak" data-en="' + esc(cur.en) + '" onclick="speakEl(this)">🔊</button>' +
+      '<div class="spacer"></div><button class="btn terra" onclick="nextDict()">下一句</button></div>';
+  }
+  return h + '</div>';
+}
+
+function submitDict() {
+  const inp = $("#din"); if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) { toast("先写一句"); return; }
+  const cur = dq[di];
+  const r = grade(val, cur.en);
+  dState = r;
+  const log = ensureLog(S, today());
+  log.dict.total++;
+  if (r.pass) {
+    log.dict.right++;
+    schedule(S, cur.id, true);
+    clearWrong(S, cur.id);
+  } else {
+    schedule(S, cur.id, false);
+    markWrong(S, cur.id, val);
+  }
+  markDay(S);
+  save(); render();
+  if (r.pass) speak(cur.en);
+}
+function nextDict() {
+  di++; dState = null; dHint = 0; render();
+  const inp = $("#din"); if (inp) inp.focus();
+}
+function doneDict() {
+  const log = ensureLog(S, today());
+  const rate = log.dict.total ? Math.round(log.dict.right / log.dict.total * 100) : 0;
+  return '<div class="card center"><div style="font-size:34px;margin:6px 0 4px">📝</div>' +
+    '<div style="font-size:16px;font-weight:700">默写完成</div>' +
+    '<div class="muted" style="margin:8px 0 16px">今天累计默写 ' + log.dict.total + ' 句，正确 ' + log.dict.right + ' 句（' + rate + '%）。<br>错的已进错题本，明天优先出现。</div>' +
+    '<button class="btn block terra" onclick="go(\'wrong\')">看错题本</button>' +
+    '<div style="height:8px"></div><button class="btn block ghost" onclick="dq=[];go(\'today\')">回今日</button></div>';
+}
+
+/* ================= 错题 ================= */
+function renderWrong() {
+  const wl = wrongList(S);
+  let h = '<div class="card"><h2 class="t">错题本（' + wl.length + '）</h2>';
+  if (!wl.length) return h + '<div class="empty"><span class="big">✦</span>还没有错题。<br>默写错了会自动出现在这里。</div></div>';
+  h += '<div class="muted" style="margin-bottom:10px">错 3 次以上的句子，问题通常不在记性，而在发音——读不准就记不住。</div>';
+  h += '<button class="btn block terra" onclick="startDict(\'wrong\')">开始重练（' + Math.min(10, wl.length) + ' 句）</button><hr class="sep">';
+  h += wl.map(function (w) {
+    return '<div class="item"><div class="l">' +
+      '<div class="en-s">' + esc(w.it.en) + '</div>' +
+      '<div class="cn-s">' + esc(w.it.cn) + '</div>' +
+      (w.lastUser ? '<div class="tiny" style="color:#B4453C">上次写成：' + esc(w.lastUser) + '</div>' : '') +
+      '</div><div style="text-align:right"><span class="pill bad">错 ' + w.count + ' 次</span><br>' +
+      '<button class="btn sm ghost" style="margin-top:6px" data-en="' + esc(w.it.en) + '" onclick="speakEl(this)">🔊</button></div></div>';
+  }).join("");
+  return h + '</div>';
+}
+
+/* ================= 日程 ================= */
+var openWeek = 0;
+function renderSchedule() {
+  const p = progress(S);
+  let h = '<div class="card"><h2 class="t">全部课程总览</h2>' +
+    '<div class="muted">4 个月 = 16 周 = 96 个学习日 = 480 句。每周 6 天新课，第 7 天复盘。</div>' +
+    '<div class="ovrow">' +
+      '<div class="ov"><b>' + DAY_COUNT + '</b><small>学习日</small></div>' +
+      '<div class="ov"><b>' + CORE.length + '</b><small>课程句</small></div>' +
+      '<div class="ov"><b>48</b><small>音标</small></div>' +
+      '<div class="ov"><b>47</b><small>语法句</small></div>' +
+    '</div>' +
+    '<div class="bar" style="margin-top:10px"><i style="width:' + Math.round((p.day - 1) / DAY_COUNT * 100) + '%"></i></div>' +
+    '<div class="tiny" style="margin-top:6px">已学 ' + (p.day - 1) + '/' + DAY_COUNT + ' 天 · 学过 ' + learnedCount(S) + '/' + CORE.length + ' 句</div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" onclick="go(&#39;lib&#39;)">按句翻（句库）</button>' +
+    '<button class="btn ghost" style="flex:1" onclick="go(&#39;phon&#39;)">48 音标</button>' +
+    '<button class="btn ghost" style="flex:1" onclick="go(&#39;gram&#39;)">语法 5 讲</button></div></div>';
+
+  for (let w = 1; w <= 16; w++) {
+    const days = weekDays(w);
+    const doneN = days.filter(function (n) { return dayDone(S, n); }).length;
+    const isCur = Math.ceil(p.day / 6) === w;
+    const open = openWeek === w || isCur;
+    h += '<div class="card"><div class="row" style="justify-content:space-between;cursor:pointer" onclick="openWeek=(openWeek===' + w + '?0:' + w + ');render()">' +
+      '<div><div style="font-weight:700;font-size:14px">第 ' + w + ' 周 · ' + WEEK_THEME[w - 1] + '</div>' +
+      '<div class="tiny">' + doneN + '/6 天完成' + (isCur ? ' · 进行中' : '') + '</div></div>' +
+      '<span class="pill' + (doneN === 6 ? ' ok' : (isCur ? ' due' : '')) + '">' + (doneN === 6 ? '已完成' : (isCur ? '当前' : '未开始')) + '</span></div>';
+    if (open) {
+      h += '<div style="margin-top:10px">' + days.map(function (n) {
+        const d = dayDone(S, n);
+        const now = n === p.day;
+        return '<div class="todo" style="padding:9px 0" data-n="' + n + '" onclick="peekDay(this.getAttribute(\'data-n\'))">' +
+          '<div class="ico" style="width:30px;height:30px;flex:0 0 30px;font-size:12px">' + n + '</div>' +
+          '<div class="txt"><b style="font-size:13px">' + dayName(n) + '</b><small>' + wdName(n) + ' · 5 句</small></div>' +
+          (d ? '<span class="pill ok">✓</span>' : (now ? '<span class="pill due">今天</span>' : '<span class="pill">' + dayItems(n).length + ' 句</span>')) +
+          '</div>';
+      }).join("") + '</div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+function peekDay(n) {
+  const items = dayItems(n);
+  const d = dayDone(S, n);
+  const now = n === curDay(S);
+  let h = '<div class="sheet"><h3>第 ' + n + ' 天 · ' + dayName(n) + '</h3>' +
+    '<div class="tiny" style="margin-bottom:10px">第 ' + Math.ceil(n / 6) + ' 周 · ' + weekThemeOf(n) + ' · ' + wdName(n) + '</div>' +
+    rowList(items, true) +
+    '<div class="row" style="margin-top:16px">' +
+    (d ? '<span class="pill ok">已学完</span><div class="spacer"></div>'
+       : (now ? '<span class="pill due">今天就是这一天</span><div class="spacer"></div>'
+              : '<button class="btn terra" onclick="jumpDay(' + n + ')">从这一天开始学</button><div class="spacer"></div>')) +
+    '<button class="btn ghost" onclick="closeModal()">关闭</button></div></div>';
+  $("#modal").innerHTML = h; $("#modal").classList.remove("hidden");
+}
+function weekThemeOf(n) { return WEEK_THEME[Math.ceil(n / 6) - 1] || ""; }
+function jumpDay(n) {
+  if (!confirm("把当前学习日跳到第 " + n + " 天？\n跳过的日期不会自动补，之后可以在日程里点回去学。")) return;
+  S.curDay = n; save(); closeModal();
+  queue = []; qi = 0; view = "today"; render(); toast("已切到第 " + n + " 天");
+}
+
+/* ================= 句库 ================= */
+var libFilter = "all", libQ = "", libWeek = 0;
+function renderLib() {
+  const pills = [["all", "全部 " + CORE.length], ["new", "未学"], ["doing", "复习中"], ["done", "已掌握"], ["wrong", "错题"]];
+  let weeks = '<option value="0">全部周次</option>';
+  for (let w = 1; w <= 16; w++) weeks += '<option value="' + w + '"' + (libWeek === w ? " selected" : "") + '>第 ' + w + ' 周 · ' + WEEK_THEME[w - 1] + '</option>';
+  let h = '<div class="card"><h2 class="t">句库 · ' + CORE.length + ' 句</h2>' +
+    '<input type="search" id="libq" placeholder="搜英文 / 中文 / 场景" value="' + esc(libQ) + '" oninput="libQ=this.value;renderList()">' +
+    '<div style="margin-top:10px"><select onchange="libWeek=+this.value;render()">' + weeks + '</select></div>' +
+    '<div class="row wrap" style="margin-top:10px">' + pills.map(function (p) {
+      return '<button class="btn sm ' + (libFilter === p[0] ? "" : "ghost") + '" onclick="libFilter=\'' + p[0] + '\';render()">' + p[1] + '</button>';
+    }).join("") + '</div><div id="libList">' + libListHtml(filterLib()) + '</div></div>';
+  return h;
+}
+function filterLib() {
+  return CORE.filter(function (it) {
+    const s = S.items[it.id];
+    if (libWeek && Math.ceil(it.d / 6) !== libWeek) return false;
+    if (libFilter === "new" && s) return false;
+    if (libFilter === "doing" && (!s || s.box === 0 || s.box > 4)) return false;
+    if (libFilter === "done" && (!s || s.box <= 4)) return false;
+    if (libFilter === "wrong" && !S.wrong[it.id]) return false;
+    if (libQ) {
+      const qq = libQ.toLowerCase();
+      return (it.en + it.cn + it.tag).toLowerCase().indexOf(qq) >= 0;
+    }
+    return true;
+  });
+}
+function libListHtml(list) {
+  if (!list.length) return '<div class="empty">没有匹配的句子</div>';
+  return '<div class="list">' + list.slice(0, 200).map(function (it) {
+    const s = S.items[it.id];
+    const pill = !s ? '<span class="pill">未学</span>' : (s.box <= 1 ? '<span class="pill bad">初识</span>' : (s.box <= 4 ? '<span class="pill due">复习中</span>' : '<span class="pill ok">已掌握</span>'));
+    return '<div class="item"><div class="l" style="cursor:pointer" data-id="' + it.id + '" onclick="openItem(this.getAttribute(\'data-id\'))">' +
+      '<div class="en-s">' + esc(it.en) + '</div>' +
+      '<div class="cn-s">' + esc(it.cn) + '</div>' +
+      '<div class="tiny">第 ' + it.d + ' 天 · ' + esc(it.ipa) + '</div></div>' + pill + '</div>';
+  }).join("") + '</div>' + (list.length > 200 ? '<div class="tiny" style="margin-top:8px">只显示前 200 条，用搜索缩小范围。</div>' : '');
+}
+function renderList() {
+  const l = $("#libList"); if (!l) return;
+  l.innerHTML = libListHtml(filterLib());
+}
+function openItem(id) {
+  const it = DATA.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+  const s = S.items[id], img = IMG[id];
+  let h = '<div class="sheet"><h3>第 ' + it.d + ' 天 · ' + esc(it.tag) + '</h3>' +
+    '<div class="en" style="font-size:19px">' + highlightEn(it.en) + '</div>' +
+    '<div class="ipa">' + esc(it.ipa) + '</div>' +
+    '<div class="cn">' + esc(it.cn) + '</div>' +
+    '<div class="use"><b>用在哪</b><span>' + esc(it.use) + '</span></div>' +
+    '<div class="pat"><b>句型</b><code>' + esc(it.pat.f) + '</code>' +
+    '<div class="pn">' + esc(it.pat.n) + '</div>' +
+    '<div class="ps">换着说：' + esc(it.pat.s) + '</div></div>' +
+    '<div class="kv"><span>关键词</span><span style="text-align:right;color:#B4633C;font-weight:600">' + it.kw.join(" · ") + '</span></div>' +
+    (img ? '<div class="imgbox"><img src="' + img + '"></div>' : '') +
+    '<div class="kv"><span>状态</span><span>' + (!s ? "未学" : "第 " + s.box + " 格 · 下次 " + s.due) + '</span></div>' +
+    (S.wrong[id] ? '<div class="kv"><span>默错</span><span>' + S.wrong[id].count + ' 次</span></div>' : '') +
+    '<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-en="' + esc(it.en) + '" onclick="speakEl(this)">🔊 朗读</button>' +
+    '<button class="btn ghost sm" data-id="' + id + '" onclick="pickImgEl(this)">配图</button>' +
+    '<div class="spacer"></div><button class="btn" onclick="closeModal()">关闭</button></div></div>';
+  $("#modal").innerHTML = h; $("#modal").classList.remove("hidden");
+}
+function closeModal() { $("#modal").classList.add("hidden"); $("#modal").innerHTML = ""; }
+
+/* ================= 统计 ================= */
+function renderStats() {
+  const m = mastery(S), max = Math.max.apply(null, m.map(function (x) { return x.c; }).concat([1]));
+  const st = streak(S), p = progress(S);
+  let att = 0, right = 0;
+  Object.keys(S.logs).forEach(function (k) { att += S.logs[k].dict.total || 0; right += S.logs[k].dict.right || 0; });
+  const rate = att ? Math.round(right / att * 100) : 0;
+  let heat = "";
+  for (let i = 13; i >= 0; i--) {
+    const d = addDays(today(), -i), lg = S.logs[d];
+    let lv = 0;
+    if (lg) {
+      const n = (lg.learn || []).length + (lg.rev || []).length + (lg.dict ? lg.dict.total : 0);
+      lv = n === 0 ? 0 : n < 6 ? 1 : n < 12 ? 2 : n < 20 ? 3 : 4;
+    }
+    heat += '<i class="' + (lv ? "l" + lv : "") + '" title="' + d + '"></i>';
+  }
+  let h = '<div class="card"><h2 class="t">统计</h2><div class="grid3">' +
+    '<div class="stat"><b>' + st + '</b><small>连续天数</small></div>' +
+    '<div class="stat"><b>' + (p.day - 1) + '</b><small>完成天数</small></div>' +
+    '<div class="stat"><b>' + learnedCount(S) + '</b><small>学过句数</small></div></div>' +
+    '<div class="grid3" style="margin-top:8px">' +
+    '<div class="stat"><b>' + CORE.length + '</b><small>课程总句数</small></div>' +
+    '<div class="stat"><b>' + att + '</b><small>累计默写</small></div>' +
+    '<div class="stat"><b>' + rate + '%</b><small>默写正确率</small></div></div>' +
+    '<div style="margin-top:14px" class="tiny">掌握度分布（句）</div>';
+  m.forEach(function (x) {
+    h += '<div style="margin-top:8px"><div class="row" style="justify-content:space-between;font-size:12px"><span>' + x.k + '</span><span class="muted">' + x.c + '</span></div>' +
+      '<div class="bar"><i style="width:' + Math.round(x.c / max * 100) + '%"></i></div></div>';
+  });
+  h += '<hr class="sep"><div class="tiny">最近 14 天</div><div class="heat">' + heat + '</div>' +
+    '<div class="tiny" style="margin-top:8px">深色 = 当天学得多。浅色空格就是记忆掉得最快的那几天。</div></div>';
+
+  const tmr = addDays(today(), 1);
+  const dueTmr = DATA.filter(function (it) { const s = S.items[it.id]; return s && s.box > 0 && s.due === tmr; }).length;
+  h += '<div class="card"><h2 class="t">记忆曲线</h2>' +
+    '<div class="kv"><span>今天到期</span><span>' + dueList(S).length + ' 句</span></div>' +
+    '<div class="kv"><span>明天到期</span><span>' + dueTmr + ' 句</span></div>' +
+    '<div class="kv"><span>课程位置</span><span>第 ' + p.day + ' / ' + DAY_COUNT + ' 天</span></div>' +
+    '<div class="muted" style="margin-top:10px">间隔是 1 → 2 → 4 → 7 → 15 → 30 → 60 天。每格都答对才升格，答错回到第 1 格。所以「怎么又来了」说明它还没进长期记忆，不是你没用。</div></div>';
+  return h;
+}
+
+function renderMethod() {
+  return '<div class="card"><h2 class="t">记性差，怎么破</h2>' +
+    '<div class="muted" style="margin-bottom:12px">先说结论：记性差不是缺陷，是方法不对。人脑本来就设计成「不用就忘」，别跟它对抗，让系统替你记。</div>' +
+    '<div class="kv"><span>1. 让系统记时间</span><span class="tiny">间隔重复</span></div>' +
+    '<div class="tiny" style="margin:4px 0 12px">你只负责「今天打开它」，复习哪一句由它排。意志力撑不了 4 个月，闹钟和算法可以。</div>' +
+    '<div class="kv"><span>2. 用默写代替重读</span><span class="tiny">主动回忆</span></div>' +
+    '<div class="tiny" style="margin:4px 0 12px">读十遍不如写一遍。写不出来，说明你只是「看着眼熟」，那不算会。</div>' +
+    '<div class="kv"><span>3. 一句一图</span><span class="tiny">场景挂钩</span></div>' +
+    '<div class="tiny" style="margin:4px 0 12px">给句子配一张你的展位、你的产品照片。回忆图片比回忆字母容易十倍。</div>' +
+    '<div class="kv"><span>4. 睡前 5 分钟</span><span class="tiny">睡眠巩固</span></div>' +
+    '<div class="tiny" style="margin:4px 0 12px">睡前把当天 5 句过一遍再睡，睡眠会帮你归档。</div>' +
+    '<div class="kv"><span>5. 允许遗忘</span><span class="tiny">别自责</span></div>' +
+    '<div class="tiny" style="margin:4px 0 12px">忘了就回第 1 格，这是设计好的，不是失败。真正让人学不会的是「忘了就停」。</div>' +
+    '<div class="kv"><span>6. 说给自己听</span><span class="tiny">输出倒逼</span></div>' +
+    '<div class="tiny" style="margin:4px 0 0">每天录 1 分钟发出去。被听见，才会被记住。</div></div>';
+}
+
+function renderMe() {
+  const st = streak(S), p = progress(S);
+  return '<div class="card"><h2 class="t">我的</h2>' +
+    '<div class="kv"><span>当前位置</span><span>第 ' + p.day + ' 天 · ' + esc(dayName(p.day)) + '</span></div>' +
+    '<div class="kv"><span>连续打卡</span><span><b>' + st + '</b> 天</span></div>' +
+    '<div class="kv"><span>学过句子</span><span><b>' + learnedCount(S) + '</b> / ' + CORE.length + '</span></div>' +
+    '<div class="kv"><span>错题在册</span><span><b>' + wrongList(S).length + '</b> 句</span></div></div>' +
+
+    '<div class="card"><h2 class="t">学习工具</h2>' +
+    '<div class="todo" onclick="go(\'lib\')"><div class="ico">📚</div><div class="txt"><b>句库</b><small>480 句全部可搜、可按周筛、可朗读</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'stats\')"><div class="ico">📈</div><div class="txt"><b>统计与记忆曲线</b><small>掌握度、连续天数、明天要复习多少</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'talk\')"><div class="ico">🎙</div><div class="txt"><b>商务对话实战</b><small>面对面对话，语音输入，说完给评分和纠错</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'schedule\')"><div class="ico">▦</div><div class="txt"><b>全部课程总览</b><small>96 天 / 480 句全景，预习或补课</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'phon\')"><div class="ico">🔤</div><div class="txt"><b>48 个音标与拼读</b><small>20 元音 + 28 辅音，发音要领 / 例词 / 字母组合</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'gram\')"><div class="ico">📐</div><div class="txt"><b>基础语法 5 讲</b><small>人称代词 / 疑问代词 / 问句 / 单复数 / 句子结构</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'method\')"><div class="ico">🧠</div><div class="txt"><b>记性差怎么破</b><small>6 条方法，看一遍就够</small></div><span class="tiny">›</span></div></div>' +
+
+    '<div class="card"><h2 class="t">设置</h2>' +
+    '<div class="switch"><span>朗读语速</span><select style="width:120px" onchange="S.settings.rate=+this.value;save();speak(\'This is our best seller.\')">' +
+    [[0.6, "很慢"], [0.75, "慢"], [0.85, "正常"], [1, "快"]].map(function (r) {
+      return '<option value="' + r[0] + '"' + (S.settings.rate === r[0] ? " selected" : "") + '>' + r[1] + ' ' + r[0] + '</option>';
+    }).join("") + '</select></div>' +
+    '<div class="switch"><span>默认遮住英文（先听再说）</span><div class="sw ' + (S.settings.hideEn ? "on" : "") + '" onclick="toggleHide()"><i></i></div></div>' +
+    '<div class="switch"><span>朗读音色</span><select id="voiceSel" style="width:150px" onchange="S.settings.voice=this.value;save();speak(\'Nice to meet you.\')">' +
+    '<option value="">自动</option>' + VOICES.slice(0, 12).map(function (v) {
+      return '<option value="' + esc(v.name) + '"' + (S.settings.voice === v.name ? " selected" : "") + '>' + esc(v.name.slice(0, 22)) + '</option>';
+    }).join("") + '</select></div>' +
+    '<div class="tiny" style="margin-top:8px">每天固定 5 句新内容，不建议改。数量的调节靠「断不断」，不靠「一次学多少」。</div></div>' +
+
+    '<div class="card"><h2 class="t">数据</h2>' +
+    '<div class="row"><button class="btn ghost sm" onclick="exportData()">导出备份</button>' +
+    '<button class="btn ghost sm" onclick="importData()">导入</button>' +
+    '<div class="spacer"></div><button class="btn ghost sm" onclick="resetData()">清空进度</button></div>' +
+    '<div class="tiny" style="margin-top:10px">数据只存在这台设备的浏览器里，换手机或清缓存会丢。每周日导出一份，存进微信收藏。<br>配图单独存，备份文件不含图片。</div></div>' +
+
+    '<div class="card"><h2 class="t">说明</h2><div class="tiny">' +
+    '共 ' + DAY_COUNT + ' 天 / ' + CORE.length + ' 句，每周 6 天新课，第 7 天复盘。<br>' +
+    '音标为通用美式标注（IPA）。朗读用系统自带语音，Chrome / Edge / Safari 可用，微信内置浏览器多半没声音。<br>' +
+    '版本 v2 · 按学习日推进，断档不会「欠账」，只是进度慢。</div></div>';
+}
+
+/* ---------- 导入导出 ---------- */
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "祥蚨英语备份_" + today() + ".json";
+  a.click();
+  toast("已导出");
+}
+function importData() {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = function () {
+    const f = inp.files[0]; if (!f) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      try {
+        const o = JSON.parse(fr.result);
+        if (!o.items) throw 0;
+        S = Object.assign(defaultState(), o);
+        save(); render(); toast("导入成功");
+      } catch (e) { toast("文件格式不对"); }
+    };
+    fr.readAsText(f);
+  };
+  inp.click();
+}
+function resetData() {
+  if (!confirm("会清空所有学习记录（课程内容不会删），确定吗？")) return;
+  S = defaultState(); save(); render(); toast("已清空");
+}
+
+/* ================= 路由 ================= */
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+function render() {
+  let html = "";
+  if (view === "today") html = renderToday();
+  else if (view === "learn") html = renderLearn();
+  else if (view === "dict") html = renderDict();
+  else if (view === "wrong") html = renderWrong();
+  else if (view === "schedule") html = renderSchedule();
+  else if (view === "lib") html = renderLib();
+  else if (view === "stats") html = renderStats();
+  else if (view === "method") html = renderMethod();
+  else if (view === "phon") html = renderPhon();
+  else if (view === "gram") html = renderGram();
+  else if (view === "talk") html = renderTalk();
+  else html = renderMe();
+  $("#view").innerHTML = html;
+
+  const map = { today: "today", learn: "today", dict: "dict", wrong: "wrong",
+                schedule: "schedule", lib: "me", stats: "me", method: "me", phon: "me", gram: "me", talk: "talk", me: "me" };
+  const active = map[view] || "today";
+  document.querySelectorAll("#tabbar button").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-tab") === active);
+  });
+
+  const st = streak(S);
+  $("#streakChip").textContent = "🔥 " + st + " 天";
+  $("#streakChip").classList.toggle("hot", st >= 3);
+
+  const p = progress(S);
+  const nb = document.querySelector("#tabbar button[data-tab='today']");
+  const old = nb.querySelector(".badge"); if (old) old.remove();
+  let left = 0;
+  if (p.newDone < p.newTarget) left++;
+  if (p.revDone < p.due) left++;
+  if (p.dict < p.dictTarget) left++;
+  if (left) nb.insertAdjacentHTML("beforeend", badge(left));
+
+  const dw = wrongList(S).length;
+  const wb = document.querySelector("#tabbar button[data-tab='wrong']");
+  const old2 = wb.querySelector(".badge"); if (old2) old2.remove();
+  if (dw) wb.insertAdjacentHTML("beforeend", badge(dw));
+
+  const inp = $("#din"); if (inp) setTimeout(function () { inp.focus(); }, 60);
+}
+
+document.querySelectorAll("#tabbar button").forEach(function (b) {
+  b.onclick = function () {
+    const t = b.getAttribute("data-tab");
+    view = t; render(); window.scrollTo(0, 0);
+  };
+});
+$("#modal").onclick = function (e) { if (e.target.id === "modal") closeModal(); };
+render();
+
+/* ================= 48 音标 ================= */
+var phonTab = "元";
+
+function speakW(el) { speak(el.getAttribute("data-w"), 0.78); }
+
+function phonCard(p) {
+  let h = '<div class="ph">';
+  h += '<div class="h"><span class="ip">' + p.s + '</span><span class="nm">' + p.n + '</span>' +
+    '<div class="spacer"></div>' +
+    '<button class="speak" style="width:30px;height:30px;flex:0 0 30px;font-size:13px" data-w="' + p.w[0][0] + '" onclick="speakW(this)">🔊</button></div>';
+  h += '<div class="tp">' + p.tip + '</div>';
+  h += '<div class="ws">近似：' + p.near + '</div>';
+  h += '<div class="ws">' + p.w.map(function (x) {
+    return '<span class="wbtn" data-w="' + x[0] + '" onclick="speakW(this)">' + x[0] + '</span>' +
+      '<span class="wipa">' + x[1] + ' ' + x[2] + '</span>';
+  }).join('<span class="wdot">·</span>') + '</div>';
+  return h + '</div>';
+}
+
+function renderPhon() {
+  const vt = ["元", "辅", "拼读法", "字母组合", "易混对比"];
+  let h = '<div class="card"><h2 class="t">48 个音标</h2>' +
+    '<div class="muted" style="margin-bottom:10px">20 个元音 + 28 个辅音。点音标右侧的 🔊 听例词，点单词也能听。</div>' +
+    '<div class="row wrap">' + vt.map(function (t) {
+      return '<button class="btn sm ' + (phonTab === t ? "" : "ghost") + '" data-t="' + t + '" onclick="phonTab=this.getAttribute(\'data-t\');render()">' + t + '</button>';
+    }).join("") + '</div>';
+
+  if (phonTab === "元" || phonTab === "辅") {
+    const list = PHON.filter(function (p) { return p.g === phonTab; });
+    h += '<div class="tiny" style="margin-top:12px">' + (phonTab === "元" ? "元音 20 个：12 个单元音 + 8 个双元音" : "辅音 28 个：爆破 6 / 摩擦 9 / 破擦 6 / 鼻音 3 / 舌侧 1 / 半元音 3") + '</div>';
+    h += '<div style="margin-top:10px">' + list.map(phonCard).join("") + '</div>';
+  } else if (phonTab === "拼读法") {
+    h += '<div class="tiny" style="margin-top:12px">一个单词怎么从音标读出来，就四步。</div>';
+    h += '<div style="margin-top:10px">' + BLEND.map(function (b) {
+      return '<div class="ph"><div class="h"><span class="nm" style="background:#3B5445">' + b[0] + '</span></div>' +
+        '<div class="tp">' + b[1] + '</div></div>';
+    }).join("") + '</div>';
+    h += '<div class="ph" style="background:#F4EDDF"><div class="h"><span class="ip" style="font-size:15px">示范：bag</span></div>' +
+      '<div class="tp">/b/ + /æ/ + /ɡ/ → 先拼 <b>bæ</b>，再加尾音 <b>bæɡ</b>。读三遍，第四遍遮住音标只看单词。</div></div>';
+    h += '<div class="ph" style="background:#F4EDDF"><div class="h"><span class="ip" style="font-size:15px">示范：price</span></div>' +
+      '<div class="tp">/p/ + /r/ + /aɪ/ + /s/ → <b>praɪ</b> + <b>s</b>。注意 /r/ 要卷舌、/aɪ/ 是一个音不是两个。</div></div>';
+  } else if (phonTab === "字母组合") {
+    h += '<div class="tiny" style="margin-top:12px">看到这串字母，就知道读什么音。背单词时按这个拆，比死记快得多。</div>';
+    h += '<div style="margin-top:10px">' + SPELL.map(function (r) {
+      return '<div class="kv" style="align-items:flex-start"><span style="font-weight:600;color:#2C4034">' + r[0] + '</span>' +
+        '<span style="text-align:right"><b style="color:#B4633C">' + r[1] + '</b><br><span class="tiny">' + r[2] + '</span></span></div>';
+    }).join("") + '</div>';
+  } else {
+    h += '<div class="tiny" style="margin-top:12px">这几组是中国学生最容易混的。差别只有一个动作，改对就通了。</div>';
+    h += '<div style="margin-top:10px">' + PAIRS.map(function (p) {
+      return '<div class="ph"><div class="h"><span class="ip" style="font-size:16px">' + p[0] + '</span></div>' +
+        '<div class="tp">' + p[1] + '</div><div class="ws">' + p[2] + '</div></div>';
+    }).join("") + '</div>';
+  }
+  return h + '</div>';
+}
+
+/* 今日页入口 */
+function phonEntry() {
+  return '<div class="todo" onclick="go(this.getAttribute(&#39;data-v&#39;))" data-v="phon">' +
+    '<div class="ico">🔤</div><div class="txt"><b>48 个音标怎么读</b><small>20 元音 + 28 辅音，每个都有发音要领和例词</small></div>' +
+    '<span class="tiny">›</span></div>';
+}
+
+/* ================= 基础语法 ================= */
+var gramKey = "pro";
+
+function gramExRow(e) {
+  return '<div class="item" style="align-items:flex-start">' +
+    '<div class="l">' +
+    '<div class="en-s">' + highlightEn(e[0]) + '</div>' +
+    '<div class="ipa" style="font-size:11px;margin-top:2px">' + esc(e[1]) + '</div>' +
+    '<div class="cn-s">' + esc(e[2]) + '</div>' +
+    '<div class="gnt">' + esc(e[3]) + '</div>' +
+    '</div>' +
+    '<button class="speak" style="flex:0 0 30px;width:30px;height:30px;font-size:13px" data-w="' + e[0] +
+    '" onclick="speakW(this)">🔊</button></div>';
+}
+
+function renderGram() {
+  const m = GRAM.filter(function (x) { return x.key === gramKey; })[0] || GRAM[0];
+  let h = '<div class="card"><h2 class="t">基础语法 5 讲</h2>' +
+    '<div class="muted" style="margin-bottom:10px">不背定义。每讲先看一句话核心，再看 8–10 句真实业务句，最后直接默写。</div>' +
+    '<div class="row wrap">' + GRAM.map(function (g) {
+      return '<button class="btn sm ' + (g.key === gramKey ? "" : "ghost") + '" data-k="' + g.key +
+        '" onclick="gramKey=this.getAttribute(&#39;data-k&#39;);render()">' + g.icon + " " + g.t + '</button>';
+    }).join("") + '</div>';
+
+  h += '<div class="gcore"><b>' + m.icon + " " + m.t + '</b><span>' + esc(m.core) + '</span></div>';
+
+  m.blocks.forEach(function (b) {
+    h += '<div class="gblk"><b>' + esc(b[0]) + '</b><div>' + esc(b[1]) + '</div></div>';
+  });
+
+  if (m.table) {
+    h += '<div class="tblwrap"><table class="gt"><thead><tr>' +
+      m.table.head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join("") +
+      '</tr></thead><tbody>' + m.table.rows.map(function (r) {
+        return '<tr>' + r.map(function (c, i) {
+          return '<td' + (i === 0 ? ' class="rh"' : "") + '>' + esc(c) + '</td>';
+        }).join("") + '</tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+
+  h += '<div class="sub2">例句（点 🔊 听，点句子看详情）</div>' +
+    '<div class="list">' + m.ex.map(gramExRow).join("") + '</div>';
+
+  h += '<div class="sub2">三个最常见的错</div>' +
+    m.err.map(function (e) { return '<div class="gerr">' + esc(e) + '</div>'; }).join("");
+
+  h += '<div style="margin-top:14px"><button class="btn block terra" data-k="' + m.key +
+    '" onclick="dictGroup(this.getAttribute(&#39;data-k&#39;))">默写这 ' + m.ex.length + ' 句</button></div>';
+  h += '<div class="tiny" style="margin-top:8px">默写只给中文，写完逐词判对错；错的自动进错题本，并按记忆曲线回来复习。</div>';
+  return h + '</div>';
+}
+
+/* 只默写某一组语法句 */
+function dictGroup(key) {
+  const m = GRAM.filter(function (x) { return x.key === key; })[0];
+  if (!m) return;
+  const map = {};
+  DATA.forEach(function (it) { map[it.id] = it; });
+  dq = m.exIds.map(function (id) { return map[id]; }).filter(Boolean);
+  if (!dq.length) { toast("这组句子还没加载"); return; }
+  finishInfo = null;
+  di = 0; dState = null; dHint = 0;
+  view = "dict";
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* 今日页入口 */
+function gramEntry() {
+  return '<div class="todo" data-v="gram" onclick="go(this.getAttribute(&#39;data-v&#39;))">' +
+    '<div class="ico">📐</div><div class="txt"><b>基础语法 5 讲</b>' +
+    '<small>人称代词 / 疑问代词 / 问句 / 单复数 / 句子结构</small></div>' +
+    '<span class="tiny">›</span></div>';
+}
+
+/* ================= 商务对话实战 ================= */
+var tkOn = false, tkI = 0, tkHist = [], tkRec = null, tkListening = false, tkHint = false;
+var tkResult = null, tkErr = "", tkBusy = false, tkDraft = "";
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function tkSupport() {
+  if (!SR) return "none";
+  if (location.protocol === "file:") return "maybe";
+  return "ok";
+}
+function tkStatusText() {
+  const s = tkSupport();
+  if (s === "none") return "当前浏览器不支持语音识别，用下面的输入框作答（评分和纠错一样有效）";
+  if (s === "maybe") return "语音识别需要联网，且本地文件可能无法授权麦克风；不行就用输入框";
+  return "点击麦克风开始说话，说完点「说完了」";
+}
+
+function talkStart() {
+  tkOn = true; tkI = 0; tkHist = []; tkResult = null; tkErr = ""; tkHint = false; tkDraft = "";
+  view = "talk"; render(); window.scrollTo(0, 0);
+  setTimeout(function () { if (TALK.rounds[0]) speak(TALK.rounds[0].q, 0.85); }, 350);
+}
+function talkReset() { tkOn = false; tkI = 0; tkHist = []; tkResult = null; tkErr = ""; render(); }
+
+function talkListen() {
+  if (!SR) { tkErr = "这个浏览器没有语音识别，请用输入框作答"; render(); return; }
+  if (tkListening) { try { tkRec.stop(); } catch (e) { } return; }
+  try {
+    tkRec = new SR();
+    tkRec.lang = "en-US";
+    tkRec.interimResults = true;
+    tkRec.continuous = false;
+    tkRec.onresult = function (ev) {
+      let t = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      const box = document.getElementById("tkIn");
+      if (box) box.value = t;
+    };
+    tkRec.onerror = function (ev) {
+      tkListening = false;
+      const c = ev.error;
+      if (c === "not-allowed" || c === "service-not-allowed") tkErr = "麦克风被拒绝，或语音服务不可用（国内常被限制）。请用输入框作答。";
+      else if (c === "network") tkErr = "语音识别需要联网，当前网络不通。请用输入框作答。";
+      else if (c === "no-speech") tkErr = "没听到声音，再说一次试试。";
+      else tkErr = "识别出错：" + c;
+      render();
+    };
+    tkRec.onend = function () { tkListening = false; render(); };
+    tkRec.start();
+    tkListening = true; tkErr = ""; render();
+  } catch (e) {
+    tkListening = false; tkErr = "无法启动麦克风：" + e.message; render();
+  }
+}
+
+function talkSubmit() {
+  const box = document.getElementById("tkIn");
+  const txt = box ? box.value.trim() : "";
+  if (!txt) { tkErr = "还没说话呢——对着麦克风说，或在框里打一句"; render(); return; }
+  tkHist.push({ i: tkI, said: txt, hint: tkHint });
+  tkI++; tkHint = false; tkErr = ""; tkDraft = "";
+  if (tkI >= TALK.rounds.length) { tkResult = evalAll(tkHist); tkOn = false; }
+  render(); window.scrollTo(0, 0);
+  if (tkI < TALK.rounds.length) setTimeout(function () { speak(TALK.rounds[tkI].q, 0.85); }, 300);
+}
+
+function talkHintShow() { tkHint = true; render(); }
+
+function renderTalk() {
+  if (tkResult) return renderTalkResult();
+
+  if (!tkOn) {
+    let h = '<div class="card"><h2 class="t">商务对话实战</h2>' +
+      '<div class="muted">面对面对话，你开口说，客户会一句句追问。说完给评分和逐句纠错。</div>' +
+      '<div class="tk-sc"><b>' + TALK.t + '</b><div class="tiny" style="margin-top:4px">' + TALK.who + '</div>' +
+      '<div style="margin-top:8px;font-size:12.5px;line-height:1.6;color:#54635A">' + TALK.brief + '</div></div>' +
+      '<div class="banner info" style="margin-top:12px"><span>🎙</span><div>' + tkStatusText() + '</div></div>' +
+      '<button class="btn block terra" style="margin-top:14px" onclick="talkStart()">开始对话</button>' +
+      '<div class="tiny" style="margin-top:10px">建议戴耳机，客户的话会自动朗读。你也可以先点 🔊 只听不看。</div></div>';
+    return h;
+  }
+
+  const r = TALK.rounds[tkI];
+  let h = '<div class="card">' +
+    '<div class="meta"><span class="tag">第 ' + (tkI + 1) + ' / ' + TALK.rounds.length + ' 轮 · ' + TALK.t + '</span></div>';
+
+  // 历史对话
+  h += '<div class="chat">';
+  for (let i = 0; i < tkI; i++) {
+    const rr = TALK.rounds[i], hh = tkHist[i];
+    h += '<div class="bub cus"><span class="who">David</span>' + esc(rr.q) + '<span class="tr">' + esc(rr.qcn) + '</span></div>';
+    h += '<div class="bub me"><span class="who">你</span>' + esc(hh.said) + '</div>';
+  }
+  h += '<div class="bub cus"><span class="who">David</span>' + esc(r.q) +
+    '<span class="tr">' + esc(r.qcn) + '</span>' +
+    '<button class="spk" data-t="1" onclick="speak(TALK.rounds[tkI].q,0.85)">🔊 再说一遍</button></div>';
+  h += '</div>';
+
+  h += '<div class="tk-in">' +
+    '<textarea id="tkIn" rows="3" placeholder="点麦克风说英语，或在这里输入…" oninput="tkDraft=this.value">' + esc(tkDraft) + '</textarea>' +
+    '<div class="row" style="margin-top:8px">' +
+    '<button class="btn mic ' + (tkListening ? "on" : "") + '" onclick="talkListen()">' + (tkListening ? "● 正在听…（点此停止）" : "🎙 按住说") + '</button>' +
+    '<button class="btn ghost" onclick="talkHintShow()">给点提示</button>' +
+    '<button class="btn terra" style="flex:1" onclick="talkSubmit()">说完了</button>' +
+    '</div></div>';
+
+  if (tkErr) h += '<div class="banner danger" style="margin-top:10px"><span>!</span><div>' + esc(tkErr) + '</div></div>';
+
+  if (tkHint) {
+    h += '<div class="hk"><b>提示</b><div>' + esc(r.tip) + '</div>' +
+      '<div class="hkm"><b>参考说法</b>' + esc(r.model) + '<div class="tiny" style="margin-top:3px">' + esc(r.mcn) + '</div></div></div>';
+  }
+
+  h += '<div class="tiny" style="margin-top:10px">说完点「说完了」。说得不完整不要紧，最后会告诉你漏了什么、哪里说错了。</div>';
+  return h + '</div>';
+}
+
+function renderTalkResult() {
+  const R = tkResult;
+  let h = '<div class="card"><h2 class="t">对话报告</h2>' +
+    '<div class="scwrap"><div class="scbig">' + R.score + '<small>分</small></div>' +
+    '<div class="scmeta"><div>信息覆盖 <b>' + R.cov + '%</b></div><div>语法错误 <b>' + R.errs + '</b> 处</div>' +
+    '<div>应答 ' + R.rows.length + ' 轮</div></div></div>';
+
+  h += '<div class="sub2">逐句复盘</div>';
+  R.rows.forEach(function (row, i) {
+    const miss = row.sc.groups.filter(function (g) { return !g.ok; });
+    h += '<div class="rv"><div class="rvh">第 ' + (i + 1) + ' 轮</div>';
+    h += '<div class="rvq">' + esc(row.r.q) + '</div>';
+    h += '<div class="rva"><b>你说：</b>' + esc(row.said || "（没说话）") + '</div>';
+    if (miss.length) {
+      h += '<div class="rvmiss"><b>漏掉的点：</b>' + miss.map(function (g) { return esc(g.alts[0]); }).join("、") + '</div>';
+    } else {
+      h += '<div class="rvok">✓ 这一轮信息给全了</div>';
+    }
+    row.ge.forEach(function (e) {
+      h += '<div class="rvge"><s>' + esc(e.say) + '</s> → <b>' + esc(e.fix) + '</b><div class="tiny">' + esc(e.why) + '</div></div>';
+    });
+    h += '<div class="rvm"><b>可以这样说：</b>' + esc(row.r.model) +
+      '<div class="tiny" style="margin-top:3px">' + esc(row.r.mcn) + '</div>' +
+      '<button class="spk" onclick="speak(this.getAttribute(&#39;data-m&#39;),0.85)" data-m="' + esc(row.r.model) + '">🔊 听一遍</button></div>';
+    h += '</div>';
+  });
+
+  h += '<div class="sub2">下一步怎么练</div>';
+  R.advice.forEach(function (a) { h += '<div class="adv">' + esc(a) + '</div>'; });
+
+  h += '<div class="row" style="margin-top:14px">' +
+    '<button class="btn ghost" onclick="talkReset()">换场景</button>' +
+    '<button class="btn terra" style="flex:1" onclick="talkStart()">再来一遍</button></div>';
+  return h + '</div>';
+}
+
+</script>
+</body>
+</html>
