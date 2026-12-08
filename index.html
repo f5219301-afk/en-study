@@ -262,6 +262,9 @@ select{font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid va
 .ov{flex:1;background:#F4EDDF;border-radius:10px;padding:8px 4px;text-align:center}
 .ov b{display:block;font-size:17px;color:#2C4034;line-height:1.2}
 .ov small{font-size:10.5px;color:#8A7A62}
+
+.recbox{margin-top:12px;background:#F4EDDF;border-radius:11px;padding:10px 12px;font-size:12px;color:#54635A}
+.recbox b{display:block;font-size:11px;color:#B4633C;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -2746,6 +2749,7 @@ function gramEntry() {
 /* ================= 商务对话实战 ================= */
 var tkOn = false, tkI = 0, tkHist = [], tkRec = null, tkListening = false, tkHint = false;
 var tkResult = null, tkErr = "", tkBusy = false, tkDraft = "";
+var tkRec2 = null, tkChunks = [], tkAudioUrl = "", tkRecErr = "", tkRecording = false;
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function tkSupport() {
@@ -2756,7 +2760,7 @@ function tkSupport() {
 function tkStatusText() {
   const s = tkSupport();
   if (s === "none") return "当前浏览器不支持语音识别，用下面的输入框作答（评分和纠错一样有效）";
-  if (s === "maybe") return "语音识别需要联网，且本地文件可能无法授权麦克风；不行就用输入框";
+  if (s === "maybe") return "麦克风可直接录音回放；自动转文字取决于浏览器语音服务，国内常被限制";
   return "点击麦克风开始说话，说完点「说完了」";
 }
 
@@ -2766,6 +2770,53 @@ function talkStart() {
   setTimeout(function () { if (TALK.rounds[0]) speak(TALK.rounds[0].q, 0.85); }, 350);
 }
 function talkReset() { tkOn = false; tkI = 0; tkHist = []; tkResult = null; tkErr = ""; render(); }
+
+/* ---------- 麦克风：真实录音（一定可用）+ 精确诊断 ---------- */
+function micDiagText() {
+  const secure = window.isSecureContext === true;
+  const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const hasSR = !!SR;
+  return "HTTPS " + (secure ? "✓" : "✗") + " · 录音接口 " + (hasMedia ? "✓" : "✗") + " · 语音识别 " + (hasSR ? "✓" : "✗");
+}
+
+function tkRecord() {
+  if (tkRecording && tkRec2 && tkRec2.state === "recording") { tkRec2.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    tkRecErr = "这个浏览器拿不到麦克风接口（mediaDevices 缺失）" + (window.isSecureContext ? "" : "，而且当前不是 HTTPS，手机浏览器一定会拒绝麦克风");
+    render(); return;
+  }
+  tkChunks = []; tkAudioUrl = ""; tkRecErr = "";
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    let mr;
+    try { mr = new MediaRecorder(stream); } catch (e) { tkRecErr = "浏览器不支持录音编码：" + e.name; stream.getTracks().forEach(function (t) { t.stop(); }); render(); return; }
+    tkRec2 = mr;
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) tkChunks.push(e.data); };
+    mr.onstop = function () {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      const type = (tkChunks[0] && tkChunks[0].type) || "audio/webm";
+      const blob = new Blob(tkChunks, { type: type });
+      if (tkAudioUrl) { try { URL.revokeObjectURL(tkAudioUrl); } catch (e) { } }
+      tkAudioUrl = URL.createObjectURL(blob);
+      tkRecording = false; render();
+    };
+    mr.start();
+    tkRecording = true; tkRecErr = ""; render();
+  }).catch(function (e) {
+    tkRecording = false;
+    const n = (e && e.name) || "Error";
+    if (n === "NotAllowedError" || n === "SecurityError") tkRecErr = "麦克风权限被拒绝（" + n + "）。点地址栏左边的锁 → 麦克风改成「允许」→ 刷新页面。";
+    else if (n === "NotFoundError" || n === "DevicesNotFoundError") tkRecErr = "没找到麦克风设备（NotFoundError）。检查是不是开了耳机/蓝牙但没连上。";
+    else if (n === "NotReadableError") tkRecErr = "麦克风被别的程序占用（NotReadableError），关掉微信/录音机再试。";
+    else if (n === "OverconstrainedError") tkRecErr = "设备不支持当前音频参数（OverconstrainedError），换个浏览器试试。";
+    else tkRecErr = "录音失败：" + n + (window.isSecureContext ? "" : "（当前不是 HTTPS 环境）");
+    render();
+  });
+}
+
+function tkClearAudio() {
+  if (tkAudioUrl) { try { URL.revokeObjectURL(tkAudioUrl); } catch (e) { } }
+  tkAudioUrl = ""; tkRecErr = ""; render();
+}
 
 function talkListen() {
   if (!SR) { tkErr = "这个浏览器没有语音识别，请用输入框作答"; render(); return; }
@@ -2845,11 +2896,19 @@ function renderTalk() {
     '<textarea id="tkIn" rows="3" placeholder="点麦克风说英语，或在这里输入…" oninput="tkDraft=this.value">' + esc(tkDraft) + '</textarea>' +
     '<div class="row" style="margin-top:8px">' +
     '<button class="btn mic ' + (tkListening ? "on" : "") + '" onclick="talkListen()">' + (tkListening ? "● 正在听…（点此停止）" : "🎙 按住说") + '</button>' +
+    '<button class="btn ghost" onclick="tkRecord()">' + (tkRecording ? "■ 停止录音" : "🎙 录音") + '</button>' +
     '<button class="btn ghost" onclick="talkHintShow()">给点提示</button>' +
     '<button class="btn terra" style="flex:1" onclick="talkSubmit()">说完了</button>' +
     '</div></div>';
 
   if (tkErr) h += '<div class="banner danger" style="margin-top:10px"><span>!</span><div>' + esc(tkErr) + '</div></div>';
+  if (tkRecErr) h += '<div class="banner danger" style="margin-top:10px"><span>!</span><div>' + esc(tkRecErr) + '<div class="tiny" style="margin-top:4px;opacity:.8">' + micDiagText() + '</div></div></div>';
+  if (tkAudioUrl) {
+    h += '<div class="recbox"><b>你刚才说的（只存在本机，不会上传）</b>' +
+      '<audio controls src="' + tkAudioUrl + '" style="width:100%;margin-top:6px"></audio>' +
+      '<div class="row" style="margin-top:6px"><span class="tiny">对照上面的参考说法听一遍，重点听单词尾音和重音。</span>' +
+      '<div class="spacer"></div><button class="btn ghost sm" onclick="tkClearAudio()">删掉重录</button></div></div>';
+  }
 
   if (tkHint) {
     h += '<div class="hk"><b>提示</b><div>' + esc(r.tip) + '</div>' +
