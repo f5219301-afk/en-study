@@ -265,6 +265,11 @@ select{font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid va
 
 .recbox{margin-top:12px;background:#F4EDDF;border-radius:11px;padding:10px 12px;font-size:12px;color:#54635A}
 .recbox b{display:block;font-size:11px;color:#B4633C;margin-bottom:2px}
+
+.drl{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #EFE7D7}
+.drw{display:flex;flex-direction:column}
+.drw b{color:#2C4034;font-size:14px;border-bottom:1px dotted #C2A176;cursor:pointer;align-self:flex-start}
+.drs{font-size:11.5px;color:#8A6A44;text-align:right;line-height:1.5;max-width:56%}
 </style>
 </head>
 <body>
@@ -1161,6 +1166,448 @@ GRAM.forEach(function (m) {
   });
 });
 
+/* 语法补齐（冠词/介词/比较级）+ 时态 6 讲 */
+GRAM.push(
+{
+  key: "art", cat: "g", t: "冠词 a / an / the", icon: "⑥",
+  core: "英语名词前几乎都要戴顶帽子：a/an 是「一个」（泛指），the 是「那个」（双方都知道），复数或不可数泛指就什么都不加。",
+  blocks: [
+    ["a 和 an 看发音，不看字母", "辅音音开头用 a（a bag、a university，u 读 /juː/）；元音音开头用 an（an hour，h 不发音；an eight-ounce bag，eight 读 /eɪt/）。"],
+    ["第一次用 a，第二次用 the", "We need a sample. The sample is free. 第一次提到是「任意一个」，第二次就是「刚才那个」。"],
+    ["the 的三个高频场合", "独一无二（the sun）、最高级（the best price）、双方都知道的（the price、the Middle East）。"],
+    ["复数泛指不加 the", "We make canvas bags. 不是 the canvas bags；说 the 就变成「特定的那批」，客户会以为你在说某一单。"],
+    ["不可数名词不加 a", "information、advice、money、equipment 都不能说 a information，要用 a piece of information。"]
+  ],
+  table: {
+    head: ["情况", "用什么", "例子"],
+    rows: [
+      ["单数可数、泛指", "a / an", "a bag, an order"],
+      ["再次提到", "the", "The sample is free."],
+      ["双方都知道", "the", "the price, the MOQ"],
+      ["复数泛指", "不加", "canvas bags"],
+      ["不可数泛指", "不加", "information, money"]
+    ]
+  },
+  errs: [
+    "❌ We are factory. → ✅ We are a factory.",
+    "❌ I need an information. → ✅ I need a piece of information.",
+    "❌ The canvas bags are our main product. → ✅ Canvas bags are our main product.（泛指不加 the）"
+  ],
+  ex: [
+    ["We are a canvas bag factory.", "/wi ər ə ˈkænvəs bæɡ ˈfæktəri/", "我们是一家帆布袋工厂。", "单数可数、泛指，用 a"],
+    ["This is an eight-ounce bag.", "/ðɪs ɪz ən eɪt aʊns bæɡ/", "这是一只 8 盎司的袋子。", "eight 读 /eɪt/ 元音开头，用 an"],
+    ["Please send me a sample.", "/pliːz send mi ə ˈsæmpl/", "请寄个样品给我。", "第一次提到，用 a"],
+    ["The sample is free.", "/ðə ˈsæmpl ɪz friː/", "样品免费。", "再次提到，用 the"],
+    ["The price is 1.65 dollars.", "/ðə praɪs ɪz wʌn pɔɪnt sɪks faɪv ˈdɑːlərz/", "价格是 1.65 美元。", "双方都知道的那个价格，用 the"],
+    ["We export to the Middle East.", "/wi ɪkˈspɔːrt tə ðə ˈmɪdl iːst/", "我们出口到中东。", "特定地区用 the"],
+    ["We make canvas bags.", "/wi meɪk ˈkænvəs bæɡz/", "我们生产帆布袋。", "复数泛指，不加冠词"]
+  ]
+},
+{
+  key: "prep", cat: "g", t: "介词 in / on / at", icon: "⑦",
+  core: "介词不用背全表，先记三组：时间（in 月年、on 某天、at 钟点）、地点（in 大地方、at 具体点）、方式（by 手段、with 工具、for 目的）。",
+  blocks: [
+    ["时间三兄弟", "in + 年/月/季节（in March、in 2027）；on + 具体某天（on Monday、on the 15th）；at + 钟点（at 3 p.m.）。"],
+    ["in / for / by / within", "in 30 days 是「30 天后」；for 30 days 是「持续 30 天」；by Friday 是「最晚周五」；within 7 days 是「7 天内」。签合同这四个词选错会出事。"],
+    ["地点：大用小，小用 at", "in Wenzhou、in China 用 in；at the booth、at the airport 用 at。"],
+    ["方式：by / with / for", "by sea、by email 用 by（手段）；with your logo 用 with（工具/内容）；for promotion 用 for（用途）。"],
+    ["单价用 at", "at 1.65 dollars、at 5% discount。报价时 at + 数字最规范。"]
+  ],
+  table: {
+    head: ["用法", "介词", "例子"],
+    rows: [
+      ["年 / 月", "in", "in March, in 2027"],
+      ["某一天", "on", "on Monday, on the 15th"],
+      ["钟点", "at", "at 3 p.m."],
+      ["一段时间之后", "in", "in 30 days"],
+      ["持续多久", "for", "for 30 days"],
+      ["最晚到", "by", "by Friday"],
+      ["之内", "within", "within 7 days"],
+      ["城市 / 国家", "in", "in Wenzhou"],
+      ["具体地点", "at", "at the booth"],
+      ["手段", "by", "by sea, by email"],
+      ["工具 / 内容", "with", "with your logo"]
+    ]
+  },
+  errs: [
+    "❌ in Monday → ✅ on Monday",
+    "❌ by 30 days → ✅ in 30 days / within 30 days",
+    "❌ pay with dollars → ✅ pay in dollars"
+  ],
+  ex: [
+    ["The goods will be ready in 30 days.", "/ðə ɡʊdz wɪl bi ˈredi ɪn ˈθɜːrti deɪz/", "货 30 天后好。", "in + 时间段 = 之后"],
+    ["Please confirm by Friday.", "/pliːz kənˈfɜːrm baɪ ˈfraɪdeɪ/", "请在周五前确认。", "by + 时间点 = 截止"],
+    ["We can ship it within 7 days.", "/wi kən ʃɪp ɪt wɪˈðɪn ˈsevn deɪz/", "我们 7 天内可以发货。", "within = 之内"],
+    ["We are in Wenzhou.", "/wi ər ɪn ˈwʌndʒoʊ/", "我们在温州。", "城市用 in"],
+    ["See you at the booth.", "/siː ju ət ðə buːθ/", "展位见。", "具体地点用 at"],
+    ["We ship by sea.", "/wi ʃɪp baɪ siː/", "我们走海运。", "交通方式用 by"],
+    ["We can print with your logo.", "/wi kən prɪnt wɪð jɔːr ˈloʊɡoʊ/", "可以印你的 logo。", "工具/内容用 with"],
+    ["The price is at 1.65 dollars.", "/ðə praɪs ɪz ət wʌn pɔɪnt sɪks faɪv ˈdɑːlərz/", "价格是 1.65 美元。", "单价用 at"]
+  ]
+},
+{
+  key: "cmp", cat: "g", t: "比较级与最高级", icon: "⑧",
+  core: "比一比用 -er / more，最厉害用 -est / most。外贸里天天用：cheaper、faster、the best price。",
+  blocks: [
+    ["短词加 -er / -est", "cheap → cheaper → cheapest；big → bigger → biggest（双写尾字母）。"],
+    ["长词加 more / most", "三音节以上不改变原词：expensive → more expensive → the most expensive。"],
+    ["不规则要背", "good → better → best；bad → worse → worst；many/much → more → most；little → less → least。"],
+    ["比较必须带 than", "cheaper than yours。少了 than 就是病句。"],
+    ["最高级前加 the", "the best price、the most popular color。最高级是「唯一」的，所以要 the。"],
+    ["程度副词修饰比较级", "much / far / a little + 比较级：much cheaper。不能说 more cheaper。"]
+  ],
+  table: {
+    head: ["类型", "比较级", "最高级"],
+    rows: [
+      ["cheap", "cheaper", "the cheapest"],
+      ["big", "bigger", "the biggest"],
+      ["expensive", "more expensive", "the most expensive"],
+      ["good", "better", "the best"],
+      ["bad", "worse", "the worst"]
+    ]
+  },
+  errs: [
+    "❌ more cheaper → ✅ cheaper",
+    "❌ cheaper then yours → ✅ cheaper than yours",
+    "❌ the most cheap price → ✅ the cheapest price"
+  ],
+  ex: [
+    ["This one is cheaper than that one.", "/ðɪs wʌn ɪz ˈtʃiːpər ðæn ðæt wʌn/", "这个比那个便宜。", "比较级 + than"],
+    ["Our price is 5% lower than last year.", "/aʊr praɪs ɪz faɪv pərˈsent ˈloʊər ðæn læst jɪr/", "我们的价比去年低 5%。", "数字 + 比较级 + than"],
+    ["We can offer a better price for 3,000 pieces.", "/wi kən ˈɔːfər ə ˈbetər praɪs fər ˈθriː ˈθaʊznd ˈpiːsɪz/", "3000 件我们可以给更好的价。", "better 是 good 的比较级"],
+    ["This is our best seller.", "/ðɪs ɪz aʊr best ˈselər/", "这是我们的爆款。", "best 是最高级，前面有 our 就不用 the"],
+    ["The quality is much better than before.", "/ðə ˈkwɑːləti ɪz mʌtʃ ˈbetər ðæn bɪˈfɔːr/", "质量比以前好很多。", "much 修饰比较级"],
+    ["It's the most popular color in Europe.", "/ɪts ðə moʊst ˈpɑːpjələr ˈkʌlər ɪn ˈjʊrəp/", "这是欧洲最受欢迎的颜色。", "长词最高级用 the most"],
+    ["Lead time is longer in peak season.", "/liːd taɪm ɪz ˈlɔːŋɡər ɪn piːk ˈsiːzn/", "旺季交期更长。", "单音节加 -er"]
+  ]
+},
+{
+  key: "t1", cat: "t", t: "一般现在时", icon: "①",
+  core: "说「平时就是这样」——公司做什么、产品是什么、每月的规律。主语是 he/she/it 时，动词加 s。",
+  blocks: [
+    ["结构", "主语 + 动词原形；第三人称单数（he / she / it / 单数名词）+ 动词加 s。"],
+    ["什么时候用", "长期事实、公司常规、习惯动作、时刻表。外贸里 80% 的公司介绍都用它。"],
+    ["否定和疑问靠 do / does", "We don't make leather bags. / Does your factory do printing? 有 does 时，后面的动词回原形。"],
+    ["高频错误", "We makes（错）、He make（错）、Does he makes（错，does 后面要原形）。"]
+  ],
+  table: {
+    head: ["句式", "结构", "例子"],
+    rows: [
+      ["肯定", "主语 + 动词（三单 +s）", "We make bags. / He makes bags."],
+      ["否定", "don't / doesn't + 原形", "We don't use leather."],
+      ["疑问", "Do / Does + 主语 + 原形", "Do you make canvas bags?"]
+    ]
+  },
+  errs: [
+    "❌ We makes canvas bags. → ✅ We make canvas bags.",
+    "❌ Does he makes the sample? → ✅ Does he make the sample?",
+    "❌ Our factory produce 200,000 pieces. → ✅ Our factory produces 200,000 pieces."
+  ],
+  ex: [
+    ["We make canvas bags.", "/wi meɪk ˈkænvəs bæɡz/", "我们生产帆布袋。", "主语复数，动词用原形"],
+    ["Our factory produces 200,000 pieces a month.", "/aʊr ˈfæktəri prəˈduːsɪz tuː ˈhʌndrəd ˈθaʊznd ˈpiːsɪz ə mʌnθ/", "我们厂每月产 20 万件。", "factory 是单数，produce 加 s"],
+    ["We don't use leather.", "/wi doʊnt juːz ˈleðər/", "我们不用真皮。", "否定用 don't + 原形"],
+    ["Do you sell in Europe?", "/də ju sel ɪn ˈjʊrəp/", "你们在欧洲卖吗？", "疑问 Do + 主语 + 原形"],
+    ["She handles the European market.", "/ʃi ˈhændlz ðə ˌjʊrəˈpiːən ˈmɑːrkɪt/", "她负责欧洲市场。", "三单 handle 加 s"],
+    ["We usually ship within 30 days.", "/wi ˈjuːʒuəli ʃɪp wɪˈðɪn ˈθɜːrti deɪz/", "我们通常 30 天内发货。", "频率词 usually + 一般现在"],
+    ["The price includes printing.", "/ðə praɪs ɪnˈkluːdz ˈprɪntɪŋ/", "价格含印刷。", "陈述事实"]
+  ]
+},
+{
+  key: "t2", cat: "t", t: "现在进行时", icon: "②",
+  core: "说「此刻正在做」。be + 动词 ing。客户问 Where is my order，你答 We are producing it now。",
+  blocks: [
+    ["结构", "am / is / are + 动词 ing。I am checking. / They are loading."],
+    ["什么时候用", "正在发生的事、近期正在进行的项目、展会现场的即时动作。"],
+    ["和一般现在时的区别", "We produce bags 是「我们做这行」；We are producing your order 是「正在做你这单」。"],
+    ["状态动词不用进行时", "know / like / want / need 一般不说 I am knowing，直接 I know。"],
+    ["拼写", "去 e 加 ing（make → making）；双写（run → running）。"]
+  ],
+  table: {
+    head: ["句式", "结构", "例子"],
+    rows: [
+      ["肯定", "am/is/are + doing", "We are loading the container."],
+      ["否定", "am/is/are + not + doing", "He is not available now."],
+      ["疑问", "Am/Is/Are + 主语 + doing", "Are you looking for canvas bags?"]
+    ]
+  },
+  errs: [
+    "❌ We producing your order. → ✅ We are producing your order.",
+    "❌ I am know the answer. → ✅ I know the answer.",
+    "❌ He is make a sample. → ✅ He is making a sample."
+  ],
+  ex: [
+    ["We are producing your order now.", "/wi ər prəˈduːsɪŋ jɔːr ˈɔːrdər naʊ/", "我们正在做你的订单。", "are + doing，此刻正在做"],
+    ["I'm checking the price for you.", "/aɪm ˈtʃekɪŋ ðə praɪs fər juː/", "我在给你查价格。", "现场即时动作"],
+    ["They are visiting our factory this week.", "/ðeɪ ər ˈvɪzɪtɪŋ aʊr ˈfæktəri ðɪs wiːk/", "他们这周在参观我们工厂。", "近期正在发生"],
+    ["The machines are running 24 hours.", "/ðə məˈʃiːnz ər ˈrʌnɪŋ ˈtwenti fɔːr ˈaʊərz/", "机器 24 小时在转。", "持续状态"],
+    ["Are you looking for canvas bags?", "/ər ju ˈlʊkɪŋ fɔːr ˈkænvəs bæɡz/", "你在找帆布袋吗？", "展会现场问，比 Do you look for 自然"],
+    ["We are negotiating with the supplier.", "/wi ər nɪˈɡoʊʃieɪtɪŋ wɪð ðə səˈplaɪər/", "我们正在和供应商谈。", "进行中的事"],
+    ["He is not available now.", "/hi ɪz nɑːt əˈveɪləbl naʊ/", "他现在不在。", "否定形式"]
+  ]
+},
+{
+  key: "t3", cat: "t", t: "一般过去时", icon: "③",
+  core: "说「已经发生的、有明确时间的」。规则动词加 -ed，不规则的要单独记。",
+  blocks: [
+    ["结构", "主语 + 过去式（worked / sent / went）。"],
+    ["常见不规则动词", "send → sent、make → made、buy → bought、go → went、meet → met、get → got、take → took。"],
+    ["否定和疑问用 did + 原形", "We didn't send it. / Did you receive our email? 有 did 就不能再用过去式。"],
+    ["时间标志", "yesterday、last week、in March、two days ago。看到这些词就用过去时。"],
+    ["和现在完成时的界线", "有具体时间点（yesterday）用过去时；只讲结果对现在的影响（已经发了）用完成时。"]
+  ],
+  table: {
+    head: ["句式", "结构", "例子"],
+    rows: [
+      ["肯定", "主语 + 过去式", "We sent the sample."],
+      ["否定", "didn't + 原形", "We didn't get your payment."],
+      ["疑问", "Did + 主语 + 原形", "Did you receive our email?"]
+    ]
+  },
+  errs: [
+    "❌ We didn't sent the sample. → ✅ We didn't send the sample.",
+    "❌ Did you received it? → ✅ Did you receive it?",
+    "❌ We sended the PI. → ✅ We sent the PI."
+  ],
+  ex: [
+    ["We sent the sample last Friday.", "/wi sent ðə ˈsæmpl læst ˈfraɪdeɪ/", "我们上周五寄了样品。", "send 的过去式是 sent"],
+    ["I checked the price yesterday.", "/aɪ tʃekt ðə praɪs ˈjestərdeɪ/", "我昨天查了价格。", "规则动词 + ed"],
+    ["Did you receive our email?", "/dɪd ju rɪˈsiːv aʊr ˈiːmeɪl/", "你收到我们邮件了吗？", "疑问用 did + 原形"],
+    ["We didn't get your payment.", "/wi ˈdɪdnt ɡet jɔːr ˈpeɪmənt/", "我们没收到你的付款。", "否定 didn't + 原形"],
+    ["They ordered 2,000 pieces in March.", "/ðeɪ ˈɔːrdərd tuː ˈθaʊznd ˈpiːsɪz ɪn mɑːrtʃ/", "他们三月订了 2000 件。", "有明确时间点"],
+    ["The goods arrived at the port on Monday.", "/ðə ɡʊdz əˈraɪvd ət ðə pɔːrt ɑːn ˈmʌndeɪ/", "货周一到港。", "arrive + ed"],
+    ["We met at the Canton Fair last year.", "/wi met ət ðə ˌkænˈtɑːn fer læst jɪr/", "我们去年广交会见的面。", "meet 的过去式 met"]
+  ]
+},
+{
+  key: "t4", cat: "t", t: "现在完成时", icon: "④",
+  core: "说「到现在为止已经怎样 / 还没怎样」。have / has + 过去分词。最实用的两句：I have sent it. / It hasn't arrived yet.",
+  blocks: [
+    ["结构", "have / has + 过去分词（sent、made、arrived、been）。"],
+    ["和过去时的区别", "yesterday 是过去时；already / just / yet / since / for 一般配完成时。"],
+    ["四个高频搭档", "already（已经）、yet（还，用于否定和疑问）、since + 时间点、for + 时间段。"],
+    ["最值钱的一句", "We have been in this line for over 10 years. 做外贸自我介绍必备。"],
+    ["注意", "have been to 去过；have gone to 去了还没回来。谈客户来访用 been。"]
+  ],
+  table: {
+    head: ["句式", "结构", "例子"],
+    rows: [
+      ["肯定", "have/has + 过去分词", "I have sent the quotation."],
+      ["否定", "haven't/hasn't + 过去分词", "The deposit hasn't arrived yet."],
+      ["疑问", "Have/Has + 主语 + 过去分词", "Have you received the sample?"]
+    ]
+  },
+  errs: [
+    "❌ I have send the PI. → ✅ I have sent the PI.",
+    "❌ We are in this line for 10 years. → ✅ We have been in this line for 10 years.",
+    "❌ I have seen him yesterday. → ✅ I saw him yesterday.（有具体时间用过去时）"
+  ],
+  ex: [
+    ["We have been in this line for over 10 years.", "/wi həv bɪn ɪn ðɪs laɪn fər ˈoʊvər ten jɪrz/", "我们做这行十多年了。", "have been + for + 时间段"],
+    ["I have sent you the quotation.", "/aɪ həv sent ju ðə kwoʊˈteɪʃn/", "报价单我已经发你了。", "已完成，结果影响现在"],
+    ["The deposit hasn't arrived yet.", "/ðə dɪˈpɑːzɪt ˈhæznt əˈraɪvd jet/", "定金还没到。", "否定 + yet"],
+    ["Have you received the sample?", "/həv ju rɪˈsiːvd ðə ˈsæmpl/", "样品收到了吗？", "疑问把 have 提前"],
+    ["We have worked with them since 2020.", "/wi həv wɜːrkt wɪð ðem sɪns tuː ˈθaʊznd ˈtwenti/", "我们从 2020 年就和他们合作。", "since + 时间点"],
+    ["I have just checked the stock.", "/aɪ həv dʒʌst tʃekt ðə stɑːk/", "我刚查了库存。", "just = 刚刚"],
+    ["We have never had this problem before.", "/wi həv ˈnevər hæd ðɪs ˈprɑːbləm bɪˈfɔːr/", "我们以前从没出过这个问题。", "never + 过去分词"]
+  ]
+},
+{
+  key: "t5", cat: "t", t: "一般将来时", icon: "⑤",
+  core: "说「将要」。will + 原形（当场决定、承诺），be going to + 原形（早有计划）。",
+  blocks: [
+    ["will：当场决定和承诺", "I'll send it tonight. 客户最想听的就是这种即时承诺。"],
+    ["be going to：已有计划", "We are going to visit your booth tomorrow. 事先安排好的。"],
+    ["进行时表将来", "We are shipping on the 15th. 已定好的日程，比 will 更确定。"],
+    ["否定与疑问", "won't + 原形；Will you attend the fair?"],
+    ["别混", "will 后面永远跟原形，不能 will sent / will sending。"]
+  ],
+  table: {
+    head: ["说法", "结构", "语气"],
+    rows: [
+      ["当场承诺", "will + 原形", "I will send it today."],
+      ["已有计划", "be going to + 原形", "We are going to visit you."],
+      ["已定日程", "be + doing", "We are shipping on the 15th."],
+      ["否定", "won't + 原形", "I won't charge you."]
+    ]
+  },
+  errs: [
+    "❌ I will sent it. → ✅ I will send it.",
+    "❌ We will shipping tomorrow. → ✅ We will ship tomorrow.",
+    "❌ I am will send it. → ✅ I will send it."
+  ],
+  ex: [
+    ["I will send you the PI tonight.", "/aɪ wɪl send ju ðə ˌpiː ˈaɪ təˈnaɪt/", "我今晚把形式发票发你。", "当场承诺用 will"],
+    ["We will start production next Monday.", "/wi wɪl stɑːrt prəˈdʌkʃn nekst ˈmʌndeɪ/", "我们下周一开工。", "将来安排"],
+    ["The goods will be ready in 30 days.", "/ðə ɡʊdz wɪl bi ˈredi ɪn ˈθɜːrti deɪz/", "货 30 天后好。", "will be + 形容词"],
+    ["We are going to visit your booth tomorrow.", "/wi ər ˈɡoʊɪŋ tə ˈvɪzɪt jɔːr buːθ təˈmɑːroʊ/", "我们明天去你展位。", "已有计划用 be going to"],
+    ["I won't charge you for the sample.", "/aɪ woʊnt tʃɑːrdʒ ju fər ðə ˈsæmpl/", "样品我不收你钱。", "否定 won't + 原形"],
+    ["Will you attend the fair in April?", "/wɪl ju əˈtend ðə fer ɪn ˈeɪprəl/", "你四月来参展吗？", "疑问 will 提前"],
+    ["We are shipping your order on the 15th.", "/wi ər ˈʃɪpɪŋ jɔːr ˈɔːrdər ɑːn ðə ˈfɪfˈtiːnθ/", "我们 15 号发你的货。", "已定日程用进行时"]
+  ]
+},
+{
+  key: "t6", cat: "t", t: "被动语态", icon: "⑥",
+  core: "说「东西被怎么样」。be + 过去分词。谈货、谈付款天天用：The goods were shipped. / The order has been confirmed.",
+  blocks: [
+    ["结构", "be + 过去分词，时态体现在 be 上：is packed / was shipped / has been confirmed / will be ready。"],
+    ["什么时候用", "不知道谁做的、不重要、或者要强调「货」本身。谈物流、付款、生产进度最适合。"],
+    ["主动 vs 被动", "We shipped the goods.（强调我们）→ The goods were shipped.（强调货已经走了）。"],
+    ["情态 + 被动", "must be paid / can be customized / should be checked。"],
+    ["别漏 be", "The goods shipped yesterday 在口语里能懂，但邮件里要写 were shipped。"]
+  ],
+  table: {
+    head: ["时态", "结构", "例子"],
+    rows: [
+      ["一般现在", "am/is/are + 过去分词", "The price is calculated by piece."],
+      ["一般过去", "was/were + 过去分词", "The goods were shipped."],
+      ["现在完成", "has/have been + 过去分词", "The order has been confirmed."],
+      ["将来", "will be + 过去分词", "It will be ready on the 20th."],
+      ["情态", "must/can + be + 过去分词", "The payment must be made before shipment."]
+    ]
+  },
+  errs: [
+    "❌ The goods shipped yesterday. → ✅ The goods were shipped yesterday.",
+    "❌ The order is confirm. → ✅ The order is confirmed.",
+    "❌ The sample has send. → ✅ The sample has been sent."
+  ],
+  ex: [
+    ["The goods were shipped yesterday.", "/ðə ɡʊdz wər ʃɪpt ˈjestərdeɪ/", "货昨天发出。", "过去被动 were + shipped"],
+    ["The sample has been sent by DHL.", "/ðə ˈsæmpl həz bɪn sent baɪ ˌdiː eɪtʃ ˈel/", "样品已用 DHL 寄出。", "现在完成被动"],
+    ["Your order will be ready on the 20th.", "/jɔːr ˈɔːrdər wɪl bi ˈredi ɑːn ðə ˈtwentiəθ/", "你的订单 20 号好。", "将来被动 will be + 形容词"],
+    ["The price is calculated by piece.", "/ðə praɪs ɪz ˈkælkjuleɪtɪd baɪ piːs/", "价格按件算。", "一般现在被动"],
+    ["The cartons are packed in fives.", "/ðə ˈkɑːrtnz ər pækt ɪn faɪvz/", "纸箱五个一包。", "被动描述包装"],
+    ["The payment must be made before shipment.", "/ðə ˈpeɪmənt mʌst bi meɪd bɪˈfɔːr ˈʃɪpmənt/", "款必须在发货前付。", "情态 + 被动"],
+    ["We were told the ship will be delayed.", "/wi wər toʊld ðə ʃɪp wɪl bi dɪˈleɪd/", "我们被告知船会延误。", "过去被动 + 宾语从句"]
+  ]
+}
+);
+
+GRAM.filter(function (m) { return m.cat === "t" || m.cat === "g"; }).forEach(function (m) {
+  if (m.exIds) return;
+  m.exIds = [];
+  m.ex.forEach(function (e) {
+    RAW.push([0, e[0], e[1], e[2], "语法"]);
+    m.exIds.push("s" + RAW.length);
+  });
+});
+
+/* 自然拼读：字母音 → 组合音 → 音节拼合 */
+const PHONICS = {
+  intro: "自然拼读（Phonics）解决一件事：看到不认识的单词，能靠拼写读出声音；听到声音，能拼回写法。它是音标的「前置技能」——先会拼，再学准。",
+  rule: "一条主线：先找元音字母 → 把它和前面的辅音拼成一个音节 → 再看有没有 magic e 和字母组合改音 → 最后定重音。",
+
+  groups: [
+    {
+      t: "一、26 个字母的「音」",
+      note: "字母有两个身份：名字（A 读 /eɪ/）和音（a 在 apple 里读 /æ/）。拼读用的是「音」，不是名字。",
+      head: ["字母", "音", "例词", "字母名"],
+      rows: [
+        ["a", "/æ/", "apple", "/eɪ/"], ["b", "/b/", "bag", "/biː/"], ["c", "/k/", "cat", "/siː/"],
+        ["d", "/d/", "dog", "/diː/"], ["e", "/e/", "bed", "/iː/"], ["f", "/f/", "fish", "/ef/"],
+        ["g", "/ɡ/", "go", "/dʒiː/"], ["h", "/h/", "hat", "/eɪtʃ/"], ["i", "/ɪ/", "sit", "/aɪ/"],
+        ["j", "/dʒ/", "job", "/dʒeɪ/"], ["k", "/k/", "key", "/keɪ/"], ["l", "/l/", "leg", "/el/"],
+        ["m", "/m/", "map", "/em/"], ["n", "/n/", "no", "/en/"], ["o", "/ɑː/", "hot", "/oʊ/"],
+        ["p", "/p/", "pen", "/piː/"], ["q", "/kw/", "quick", "/kjuː/"], ["r", "/r/", "red", "/ɑːr/"],
+        ["s", "/s/", "see", "/es/"], ["t", "/t/", "tea", "/tiː/"], ["u", "/ʌ/", "cup", "/juː/"],
+        ["v", "/v/", "very", "/viː/"], ["w", "/w/", "we", "/ˈdʌbljuː/"], ["x", "/ks/", "box", "/eks/"],
+        ["y", "/j/", "yes", "/waɪ/"], ["z", "/z/", "zoo", "/ziː/"]
+      ]
+    },
+    {
+      t: "二、magic e：加个 e，短音变长音",
+      note: "词尾加一个不发音的 e，前面的元音就从短音变成「读字母名」。这是最高频的拼读规律。",
+      head: ["短音（无 e）", "音标", "加 e 后", "音标"],
+      rows: [
+        ["cap 帽子", "/kæp/", "cape", "/keɪp/"],
+        ["hat 帽子", "/hæt/", "hate", "/heɪt/"],
+        ["bit 一点", "/bɪt/", "bite", "/baɪt/"],
+        ["not 不", "/nɑːt/", "note", "/noʊt/"],
+        ["cut 切", "/kʌt/", "cute", "/kjuːt/"],
+        ["plan 计划", "/plæn/", "plane", "/pleɪn/"]
+      ]
+    },
+    {
+      t: "三、辅音组合（两个辅音各读各的）",
+      note: "两个辅音连在一起，快速连读，中间不要加元音（不要读成「不-拉」）。",
+      head: ["组合", "例词", "组合", "例词"],
+      rows: [
+        ["bl", "black, blue", "br", "brown, brand"],
+        ["cl", "class, clean", "cr", "cream, cross"],
+        ["dr", "dress, dry", "fl", "flat, fly"],
+        ["fr", "free, from", "gl", "glass, global"],
+        ["gr", "green, group", "pl", "plan, plus"],
+        ["pr", "price, print", "sl", "slow, sleep"],
+        ["sm", "small, smart", "sn", "snap, snow"],
+        ["sp", "spot, speak", "st", "step, stock"],
+        ["sw", "swim, sweet", "tr", "tree, try"]
+      ]
+    },
+    {
+      t: "四、二合字母（两个字母，一个音）",
+      note: "看到这两个字母，只发一个音——这是中国学生最容易拆错的地方。",
+      head: ["字母", "音", "例词"],
+      rows: [
+        ["sh", "/ʃ/", "shop, ship, fish"],
+        ["ch", "/tʃ/", "chair, China, watch"],
+        ["th（清）", "/θ/", "think, three, month"],
+        ["th（浊）", "/ð/", "this, that, mother"],
+        ["ph", "/f/", "phone, photo"],
+        ["wh", "/w/", "what, white"],
+        ["ck", "/k/", "back, stock, pack"],
+        ["ng", "/ŋ/", "long, sing, packing"]
+      ]
+    },
+    {
+      t: "五、元音组合（两个元音，一个音）",
+      note: "口诀：两个元音走一起，通常只读第一个的音（少数例外要单独记）。",
+      head: ["字母", "音", "例词"],
+      rows: [
+        ["ai / ay", "/eɪ/", "rain, day, payment"],
+        ["ee / ea", "/iː/", "see, tea, green"],
+        ["oa / ow", "/oʊ/", "boat, know, slow"],
+        ["oo（长）", "/uː/", "food, moon, soon"],
+        ["oo（短）", "/ʊ/", "book, good, look"],
+        ["ou / ow", "/aʊ/", "out, now, house"],
+        ["oi / oy", "/ɔɪ/", "coin, boy, join"],
+        ["au / aw", "/ɔː/", "autumn, draw, law"],
+        ["ie", "/iː/ 或 /aɪ/", "field /fiːld/；pie /paɪ/"]
+      ]
+    },
+    {
+      t: "六、r 控制的元音",
+      note: "元音后面跟 r，音就被 r 带跑。美式一定要把 r 卷出来。",
+      head: ["字母", "音", "例词"],
+      rows: [
+        ["ar", "/ɑːr/", "car, park, carton"],
+        ["er / ir / ur", "/ɜːr/", "her, bird, turn"],
+        ["or", "/ɔːr/", "door, short, order"],
+        ["air / are", "/er/", "hair, care, share"],
+        ["ear / eer", "/ɪr/", "near, hear, beer"]
+      ]
+    }
+  ],
+
+  steps: [
+    ["1 找元音", "先数元音字母（a e i o u，y 有时算）。有 1 个元音，通常是 1 个音节；有 3 个，通常 3 个音节。"],
+    ["2 切音节", "辅音归后面：can-vas、sam-ple、quo-ta-tion。两个辅音中间切开：ship-ment、dis-count。"],
+    ["3 定重音", "两音节词多数重音在第一音节（ˈsæmpl）；以 -tion / -sion 结尾的重音在倒数第二音节（kwoʊˈteɪʃn）。"]
+  ],
+
+  drills: [
+    ["canvas", "can + vas → /kæn/ + /vəs/", "帆布"],
+    ["sample", "sam + ple → /ˈsæm/ + /pl/", "样品"],
+    ["carton", "car + ton → /ˈkɑːr/ + /tn/", "纸箱"],
+    ["shipment", "ship + ment → /ˈʃɪp/ + /mənt/", "出货"],
+    ["discount", "dis + count → /ˈdɪs/ + /kaʊnt/", "折扣"],
+    ["quotation", "quo + ta + tion → /kwoʊ/ + /ˈteɪ/ + /ʃn/", "报价单"],
+    ["delivery", "de + liv + ery → /dɪ/ + /ˈlɪv/ + /əri/", "交货"],
+    ["packing", "pack + ing → /ˈpæk/ + /ɪŋ/", "包装"],
+    ["container", "con + tai + ner → /kən/ + /ˈteɪ/ + /nər/", "货柜"],
+    ["negotiate", "ne + go + ti + ate → /nɪ/ + /ˈɡoʊ/ + /ʃi/ + /eɪt/", "谈判"]
+  ]
+};
+
 /* 商务对话场景：展会接待（材质 / 尺寸 / 数量 / 价格 / 交期 / 议价 / 收尾） */
 const TALK = {
   id: "fair",
@@ -1777,8 +2224,8 @@ function renderToday() {
 
   if (p.day <= 21) {
     h += '<div class="card"><h2 class="t">打地基</h2>' +
-      '<div class="muted" style="margin-bottom:6px">前 3 周每天 3 分钟音标 + 3 分钟语法，21 天把地基打完。</div>' +
-      phonEntry() + gramEntry() + '</div>';
+      '<div class="muted" style="margin-bottom:6px">音标管「每个音怎么发」，拼读管「生词怎么读出来」，语法管「句子怎么搭」。三块一起过，21 天打完地基。</div>' +
+      phonEntry() + gramEntry() + phonicsEntry() + '</div>';
   }
 
   h += '<div class="card"><h2 class="t">打卡</h2>' +
@@ -2527,8 +2974,9 @@ function renderMe() {
     '<div class="todo" onclick="go(\'stats\')"><div class="ico">📈</div><div class="txt"><b>统计与记忆曲线</b><small>掌握度、连续天数、明天要复习多少</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'talk\')"><div class="ico">🎙</div><div class="txt"><b>商务对话实战</b><small>面对面对话，语音输入，说完给评分和纠错</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'schedule\')"><div class="ico">▦</div><div class="txt"><b>全部课程总览</b><small>96 天 / 480 句全景，预习或补课</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'phonics\')"><div class="ico">🔤</div><div class="txt"><b>自然拼读法</b><small>字母音 / magic e / 组合音 / 音节拼合</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'phon\')"><div class="ico">🔤</div><div class="txt"><b>48 个音标与拼读</b><small>20 元音 + 28 辅音，发音要领 / 例词 / 字母组合</small></div><span class="tiny">›</span></div>' +
-    '<div class="todo" onclick="go(\'gram\')"><div class="ico">📐</div><div class="txt"><b>基础语法 5 讲</b><small>人称代词 / 疑问代词 / 问句 / 单复数 / 句子结构</small></div><span class="tiny">›</span></div>' +
+    '<div class="todo" onclick="go(\'gram\')"><div class="ico">📐</div><div class="txt"><b>语法与时态 14 讲</b><small>8 讲语法（代词/问句/单复数/句子结构/冠词/介词/比较级）+ 6 讲时态</small></div><span class="tiny">›</span></div>' +
     '<div class="todo" onclick="go(\'method\')"><div class="ico">🧠</div><div class="txt"><b>记性差怎么破</b><small>6 条方法，看一遍就够</small></div><span class="tiny">›</span></div></div>' +
 
     '<div class="card"><h2 class="t">设置</h2>' +
@@ -2604,12 +3052,13 @@ function render() {
   else if (view === "method") html = renderMethod();
   else if (view === "phon") html = renderPhon();
   else if (view === "gram") html = renderGram();
+  else if (view === "phonics") html = renderPhonics();
   else if (view === "talk") html = renderTalk();
   else html = renderMe();
   $("#view").innerHTML = html;
 
   const map = { today: "today", learn: "today", dict: "dict", wrong: "wrong",
-                schedule: "schedule", lib: "me", stats: "me", method: "me", phon: "me", gram: "me", talk: "talk", me: "me" };
+                schedule: "schedule", lib: "me", stats: "me", method: "me", phon: "me", gram: "me", phonics: "me", talk: "talk", me: "me" };
   const active = map[view] || "today";
   document.querySelectorAll("#tabbar button").forEach(function (b) {
     b.classList.toggle("on", b.getAttribute("data-tab") === active);
@@ -2725,10 +3174,17 @@ function gramExRow(e) {
 }
 
 function renderGram() {
-  const m = GRAM.filter(function (x) { return x.key === gramKey; })[0] || GRAM[0];
-  let h = '<div class="card"><h2 class="t">基础语法 5 讲</h2>' +
-    '<div class="muted" style="margin-bottom:10px">不背定义。每讲先看一句话核心，再看 8–10 句真实业务句，最后直接默写。</div>' +
-    '<div class="row wrap">' + GRAM.map(function (g) {
+  let m = GRAM.filter(function (x) { return x.key === gramKey; })[0] || GRAM[0];
+  const cat = m.cat || "g";
+  const CATS = [["g", "语法 8 讲"], ["t", "时态 6 讲"]];
+  let h = '<div class="card"><h2 class="t">语法与时态</h2>' +
+    '<div class="muted" style="margin-bottom:10px">不背定义。每讲先看一句话核心，再看真实业务句，最后直接默写。</div>' +
+    '<div class="row" style="margin-bottom:8px">' + CATS.map(function (c) {
+      const first = GRAM.filter(function (x) { return (x.cat || "g") === c[0]; })[0];
+      return '<button class="btn sm ' + (cat === c[0] ? "" : "ghost") + '" data-k="' + first.key +
+        '" onclick="gramKey=this.getAttribute(&#39;data-k&#39;);render()">' + c[1] + '</button>';
+    }).join("") + '</div>' +
+    '<div class="row wrap">' + GRAM.filter(function (g) { return (g.cat || "g") === cat; }).map(function (g) {
       return '<button class="btn sm ' + (g.key === gramKey ? "" : "ghost") + '" data-k="' + g.key +
         '" onclick="gramKey=this.getAttribute(&#39;data-k&#39;);render()">' + g.icon + " " + g.t + '</button>';
     }).join("") + '</div>';
@@ -3178,6 +3634,48 @@ function tkFixTerms(t) {
   let s = t;
   TERM_FIX.forEach(function (r) { s = s.replace(r[0], r[1]); });
   return s;
+}
+
+/* ================= 自然拼读 ================= */
+function renderPhonics() {
+  let h = '<div class="card"><h2 class="t">自然拼读 Phonics</h2>' +
+    '<div class="muted">' + esc(PHONICS.intro) + '</div>' +
+    '<div class="gcore" style="margin-top:12px"><b>主线</b><span>' + esc(PHONICS.rule) + '</span></div>';
+
+  PHONICS.groups.forEach(function (g) {
+    h += '<div class="sub2">' + esc(g.t) + '</div>' +
+      '<div class="tiny" style="line-height:1.6;margin-bottom:6px">' + esc(g.note) + '</div>' +
+      '<div class="tblwrap"><table class="gt"><thead><tr>' +
+      g.head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join("") +
+      '</tr></thead><tbody>' + g.rows.map(function (r) {
+        return '<tr>' + r.map(function (c, i) {
+          return '<td' + (i === 0 ? ' class="rh"' : "") + '>' + esc(c) + '</td>';
+        }).join("") + '</tr>';
+      }).join("") + '</tbody></table></div>';
+  });
+
+  h += '<div class="sub2">单词怎么拼出来（三步）</div>' +
+    PHONICS.steps.map(function (s) {
+      return '<div class="gblk"><b>' + esc(s[0]) + '</b><div>' + esc(s[1]) + '</div></div>';
+    }).join("");
+
+  h += '<div class="sub2">拿这 10 个词练手（都是你天天用的）</div>';
+  PHONICS.drills.forEach(function (d) {
+    h += '<div class="drl"><div class="drw"><b data-w="' + d[0] + '" onclick="speakW(this)">' + d[0] + '</b>' +
+      '<span class="tiny">' + esc(d[2]) + '</span></div>' +
+      '<div class="drs">' + esc(d[1]) + '</div></div>';
+  });
+
+  h += '<div class="tiny" style="margin-top:12px">练法：先盖住音标，照拼写自己读一遍 → 点 🔊 对照 → 只改一个地方（先改重音，再改长短）。</div>';
+  return h + '</div>';
+}
+
+/* 今日/我的 入口 */
+function phonicsEntry() {
+  return '<div class="todo" data-v="phonics" onclick="go(this.getAttribute(&#39;data-v&#39;))">' +
+    '<div class="ico">🔤</div><div class="txt"><b>自然拼读法</b>' +
+    '<small>字母音 / magic e / 组合音 / 音节拼合，见到生词能读</small></div>' +
+    '<span class="tiny">›</span></div>';
 }
 
 </script>
