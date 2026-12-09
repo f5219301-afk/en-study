@@ -294,6 +294,13 @@ select{font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid va
 .gtb td{padding:6px}
 .gtb td:nth-child(2){font-size:10px;line-height:1.35;word-break:break-word}
 .gtb td:nth-child(3){white-space:nowrap}
+
+/* ---- 逐词注释 ---- */
+.gline{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:8px}
+.gw{display:flex;flex-direction:column;align-items:center}
+.gw b{font-size:14px;font-weight:600;color:#2C4034;white-space:nowrap;line-height:1.2}
+.gw i{font-size:10px;font-style:normal;color:#B4633C;margin-top:2px;white-space:nowrap;line-height:1.1}
+.gw.miss i{color:#D2CABA}
 </style>
 </head>
 <body>
@@ -880,6 +887,43 @@ RAW.push(
 [96,"See you at the next fair.","/siː ju æt ðə nekst fer/","下个展会见。","结课"],
 [96,"Let's keep growing together.","/lets kiːp ˈɡroʊɪŋ təˈɡeðər/","我们一起继续成长。","结课"]
 );
+
+/* 逐词中文小词典：覆盖 611 句里出现的 791 个词 */
+var LEX_RAW = "";
+function LEX_ADD(s) { LEX_RAW += "|" + s; }
+
+LEX_ADD("a=一个|about=关于|accept=接受|account=账户|add=加|added=加了|address=地址|adjust=调整|afraid=担心|after=之后|again=再|agreed=同意了|agreement=协议|ai=AI图|air=空运|airport=机场|alcohol=酒|alibaba=阿里|all=所有|also=也|always=总是|am=是|an=一个|and=和|annual=年度|another=另一个|any=任何|anymore=再也|april=四月|aql=抽检标准|are=是|arrange=安排|arrived=到了|artwork=图稿|as=作为|ask=问|assurance=保障|at=在|attached=附上|attachment=附件|attend=参加|audit=审核|august=八月|available=可做|average=平均|away=离开|azo=偶氮");
+LEX_ADD("b=B级|b-=B-|back=背面|background=背景|bag=包|bags=包|balance=尾款|bank=银行|based=基于|be=是|beautiful=美丽|because=因为|been=过|before=之前|below=以下|best=最好|better=更好|big=大|biggest=最大|book=预订|booking=订舱|booth=展位|boss=老板|both=两者|bottom=最低|brand=品牌|brands=品牌|break=休息|brings=带来|bsci=BSCI验厂|budget=预算|built=建立|business=生意|but=但是|buy=买|buyer=买家|buyers=买家|by=通过");
+LEX_ADD("c=C级|calculated=计算|call=打电话|can=能|can't=不能|canton=广州|cavas=帆布|canvas=帆布|capacity=产能|car=汽车|card=名片|cargo=货物|carton=纸箱|cartons=纸箱|cash=现金|catalogue=目录|catch=赶上|centimeters=厘米|certificate=证书|challenge=挑战|chance=机会|change=改变|changes=改动|changing=变化|charge=收费|chart=色卡|cheaper=更便宜|check=检查|checked=查过了|checking=正在查|children=孩子|china=中国|chinese=中国的|cif=到岸价|city=城市|claim=索赔|code=编码|coffee=咖啡|color=颜色|colors=颜色|come=进来|commercial=商业|companies=公司|company=公司|compliance=合规|concern=顾虑|confident=有信心|confirm=确认|confirmation=确认|consignee=收货人|contact=联系|container=货柜|containers=货柜|continue=继续|contract=合同|conversion=转化|cooperation=合作|cost=成本|costs=成本|cotton=棉|could=能（委婉）|countries=国家|country=国家|courier=快递|covers=覆盖|credit=抵扣|cubic=立方|culture=文化|custom=定制|customer=客户|customers=客户|customize=定制|customs=海关|cutting=裁剪");
+LEX_ADD("damaged=损坏|date=日期|days=天|deadline=截止|decide=决定|decision=决定|defect=缺陷|defective=有缺陷|delay=延误|delayed=延误了|deliver=交付|delivery=交货|depends=取决于|deposit=定金|design=设计|designs=款式|details=细节|dhl=DHL|did=做过|didn't=没有|different=不同|dinner=晚餐|direct=直接|discount=折扣|discuss=讨论|dish=菜|do=做|documents=单据|does=做（三单）|dollars=美元|don't=不|done=完成|door-to-door=门到门|double=双|down=下|dpi=分辨率|drawing=图纸|drink=喝|due=到期|during=期间|duty=关税");
+LEX_ADD("each=每个|earliest=最早|east=东|eco-friendly=环保|eight-ounce=8盎司|email=邮件|embroidery=刺绣|end=结束|english=英语|enjoy=享受|enough=足够|europe=欧洲|european=欧洲的|every=每个|everyone=大家|everything=一切|exchange=汇率|expected=预期|expensive=贵|explain=解释|export=出口|express=快递|extra=额外|exw=工厂交货价");
+LEX_ADD("fabric=面料|face=面子|factory=工厂|fade=褪色|fair=展会|family=家人|far=远|fast=快|faster=更快|feedback=反馈|file=文件|find=找到|fine=可以|first=第一|fishing=钓鱼|five=五|fives=每五个|fixed=固定|flexible=灵活|flight=航班|flow=流|fob=离岸价|follow=跟进|following=以下|food=食物|for=为了|formal=正式|forward=转发|forwarder=货代|found=发现|free=免费|freezing=卡住|freight=运费|fresh=新鲜|friday=周五|from=从|future=未来");
+LEX_ADD("gentle=温和|germany=德国|get=得到|give=给|glad=高兴|go=去|going=将要|gold=金牌|gone=涨了|good=好|goods=货物|got=收到|growing=增长");
+LEX_ADD("had=有过|hall=展馆|hamburg=汉堡|handle=提手|handles=负责|hang=挂|happen=发生|happy=快乐|has=有（三单）|hasn't=还没有|have=有|haven't=还没|he=他|health=健康|hear=听到|heard=听说了|heat=热|hello=你好|helmet=安全帽|help=帮助|her=她|here=这里|hesitate=犹豫|hi=嗨|high=高|higher=更高|hiking=徒步|him=他|hold=承受|holds=装|holiday=假期|home=家|hope=希望|hours=小时|how=怎么|hs=HS编码");
+LEX_ADD("i=我|i'd=我会|i'll=我将|i'm=我是|i've=我已经|if=如果|import=进口|important=重要|improve=改善|improvement=改善|in=在|inbox=收件箱|included=包含|includes=包含|increase=增长|increased=涨了|individual=单独|information=信息|inquiries=询盘|inquiry=询盘|inside=里面|inspection=验货|inspector=验货员|instead=改为|instruction=指示|insurance=保险|interest=兴趣|interested=有兴趣|into=进入|introduce=介绍|invoice=发票|is=是|issued=签发|it=它|italy=意大利|item=产品|its=它的");
+LEX_ADD("japanese=日本的|june=六月|just=刚刚");
+LEX_ADD("keep=保持|keywords=关键词|kids=孩子|kilograms=公斤|kilos=公斤|kind=种类|kindly=请|know=知道");
+LEX_ADD("l=L号|labor=人工|laminate=覆膜|last=上次|lasts=耐用|lead=交期|learn=学习|learning=学习|leather=皮革|leave=离开|let=让|like=喜欢|line=行业|lines=产线|lining=里布|list=单子|listing=商品页|little=一点|load=装柜|loading=装柜|local=当地|logo=标志|long=长|long-term=长期|longer=更长|look=看|looking=寻找|lots=很多|love=爱|low=低|lower=降低|lunch=午餐");
+LEX_ADD("machines=机器|made=制造|main=主要|mainly=主要|make=做|manufacturer=制造商|many=许多|march=三月|mark=标记|market=市场|marks=唛头|mass=批量|match=匹配|material=材料|matters=要紧|may=可以|maybe=也许|me=我|mean=意思是|means=意味着|measurement=尺寸表|meet=见面|meeting=会议|message=消息|met=见了|metal=金属|meters=米|middle=中间|mind=介意|minimum=最低|minute=分钟|minutes=分钟|mistake=错误|moment=一会儿|monday=周一|month=月|monthly=每月|moq=起订量|more=更多|morning=早上|most=最|mould=模具|move=推进|much=多|must=必须|my=我的");
+LEX_ADD("name=名字|nda=保密协议|nearby=附近|need=需要|negotiating=正在谈|never=从不|new=新|newest=最新|next=下一个|nice=好|ningbo=宁波|no=不|not=不|note=注意|now=现在|number=号码");
+LEX_ADD("october=十月|odm=ODM|oem=OEM|of=的|offer=给到|okay=可以|old=老|on=在|once=一次|one=一个|online=线上|only=只|opinion=意见|option=选项|options=选项|or=或者|order=订单|ordered=订了|orders=订单|origin=原产地|other=其他|ounce=盎司|our=我们的|over=超过|own=自己的");
+LEX_ADD("pack=包装|packed=包装好|packing=包装|page=页面|paid=付了|pantone=潘通色|part=部分|parties=双方|parts=配件|passed=通过了|patch=皮标|patient=耐心|pay=付|payment=付款|paypal=贝宝|pdf=PDF|peak=旺季|per=每|phone=手机|photo=照片|photos=照片|pi=形式发票|pick=接|piece=件|pieces=件|place=下单|platforms=平台|please=请|pleasure=荣幸|pocket=口袋|point=点|points=要点|polite=礼貌|poly=涤纶|polyester=涤纶|popular=受欢迎|port=港口|position=位置|possible=可能|practice=练习|prayer=礼拜|pre-production=产前|prefer=偏好|prepare=准备|price=价格|prices=价格|print=印刷|printed=印了|printing=印刷|problem=问题|process=流程|processed=处理了|produces=生产|producing=正在生产|product=产品|production=生产|products=产品|professional=专业|proforma=形式发票|promotion=促销|protected=受保护|provide=提供|puff=发泡|pull=拉");
+LEX_ADD("qc=质检|quality=质量|quantities=数量|quantity=数量|questions=问题|quotation=报价");
+LEX_ADD("raise=提出|ramadan=斋月|rank=排名|rate=率|raw=原|reach=达到|ready=准备好|receipt=收据|receive=收到|received=收到了|recommend=推荐|record=记录|recycled=再生|reference=参考|refund=退还|regards=问候|reinforced=加固|relationship=关系|release=放行|repeat=重复|replace=替换|reply=回复|report=报告|resolution=分辨率|respect=尊重|response=回复|responsibility=责任|rest=其余|restaurant=餐厅|retail=零售|return=退还|rework=返工|right=对|ring=环|room=空间|rude=无礼|running=运转");
+LEX_ADD("safe=安全|sales=销售|same=相同|sample=样品|samples=样品|satisfaction=满意|save=节省|say=说|saying=说|schedule=排期|screen=网版|sea=海运|season=季节|seat=座位|section=展区|see=看|sell=卖|seller=热销品|selling=销售|sells=卖|send=发|sent=发了|serve=供应|setup=版费|shall=要不要|share=分享|she=她|ship=发货|shipment=出货|shipped=发了货|shipping=海运|shopping=购物|short=短|should=应该|show=展会|sight=即期|sign=签|signed=签了|silk=丝网|simpler=更简单|since=自从|sir=先生|situation=情况|six=六|size=尺寸|slip=水单|small=小|smaller=更小|so=所以|sold=卖了|solution=方案|some=一些|someday=有一天|something=某事|son=儿子|soon=很快|sorry=抱歉|spare=备用|specific=具体|specification=规格|stable=稳定|stamp=盖章|standard=标准|start=开始|stay=停留|staying=住|step=步骤|still=仍然|stitched=缝制|stitching=缝线|stock=库存|store=店铺|stores=门店|strong=结实|suggest=建议|summarize=总结|supplier=供应商|supply=供应|support=支持|sure=确定");
+LEX_ADD("t=T/T电汇|tag=吊牌|take=拿|takes=需要|talk=谈|talking=交谈|target=目标|tea=茶|team=团队|tech=技术|telex=电放|tell=告诉|telling=告诉|term=条款|terms=条款|test=测试|th=第|than=比|thank=感谢|thanks=谢谢|that=那个|the=这|their=他们的|them=他们|there=那里|they=他们|thicker=更厚|think=认为|thinner=更薄|third-party=第三方|this=这个|three=三|through=通过|time=时间|to=到|today=今天|together=一起|told=告诉了|tomorrow=明天|tonight=今晚|too=太|total=总|tote=手提|track=追踪|trade=贸易|trader=贸易商|trading=贸易|traffic=交通|transfer=转移|trial=试|tried=试过|trip=行程|trust=信任|try=尝试|twice=两次|two=二|typhoon=台风");
+LEX_ADD("under=之下|understand=理解|understanding=理解|unit=单位|until=直到|up=上涨|upgrade=升级|us=我们|use=使用|usually=通常");
+LEX_ADD("valid=有效|validity=有效期|value=重视|very=很|video=视频|visit=拜访|visiting=参观|volume=体积");
+LEX_ADD("want=想要|warehouse=仓库|warranty=保修|was=是（过去）|washing=洗涤|water=水|way=方式|we=我们|wear=穿|weather=天气|wechat=微信|week=周|weekends=周末|weeks=周|weight=重量|welcome=欢迎|well=好|wenzhou=温州|were=是（过去）|what=什么|whatsapp=WhatsApp|when=何时|where=哪里|which=哪个|while=一段时间|white=白|who=谁|whose=谁的|why=为什么|will=将要|win=赢得|with=和|within=之内|won't=不会|work=工作|worked=合作过|workers=工人|works=行得通|would=会|write=写|writing=写|wrong=错");
+LEX_ADD("xiangfu=祥蚨");
+LEX_ADD("year=年|years=年|yesterday=昨天|yet=还|you=你|your=你的|yours=你的（名词）");
+LEX_ADD("zhejiang=浙江|zhengqiong=郑琼|zipper=拉链");
+
+var LEX = {};
+LEX_RAW.split("|").forEach(function (p) {
+  var i = p.indexOf("=");
+  if (i > 0) LEX[p.slice(0, i)] = p.slice(i + 1);
+});
 
 /* 48 音标 · 发音要领 / 例词 */
 const PHON = [
@@ -2202,6 +2246,41 @@ var queue = [], qi = 0;
 var dq = [], di = 0, dState = null, dHint = 0;
 var IMG = {};
 var finishInfo = null;
+
+/* ---------- 逐词中文 ---------- */
+function glossEn(en) {
+  var parts = String(en).split(/(\s+)/);
+  var h = '<div class="gline">';
+  parts.forEach(function (t) {
+    if (!t.trim()) return;
+    var m = t.match(/^([^A-Za-z]*)([A-Za-z][A-Za-z'\-]*)([^A-Za-z]*)$/);
+    if (!m) { h += '<span class="gw"><b>' + esc(t) + '</b><i></i></span>'; return; }
+    var w = m[2];
+    var key = w.toLowerCase().replace(/'s$/, '');
+    var zh = LEX[key] || LEX[w.toLowerCase()] || '';
+    h += '<span class="gw' + (zh ? '' : ' miss') + '"><b>' + esc(m[1] + w + m[3]) + '</b><i>' + esc(zh || '·') + '</i></span>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- 音频 ---------- */
+var AUDIO_MAP = null, AUDIO_EL = null;
+function normAudio(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function buildAudioMap() {
+  if (AUDIO_MAP) return;
+  AUDIO_MAP = {};
+  DATA.forEach(function (it) { AUDIO_MAP[normAudio(it.en)] = it.id; });
+}
+function playAudio(id, rate) {
+  try {
+    if (AUDIO_EL) { AUDIO_EL.pause(); }
+    AUDIO_EL = new Audio('audio/' + id + '.wav');
+    AUDIO_EL.playbackRate = (rate && rate < 0.85) ? 0.78 : 1;
+    AUDIO_EL.play().catch(function () { });
+  } catch (e) { }
+}
 try { IMG = JSON.parse(localStorage.getItem(IMGKEY) || "{}"); } catch (e) { IMG = {}; }
 
 window.onerror = function (msg, src, line) {
@@ -2274,6 +2353,9 @@ window.__ttsInfo = function () {
   };
 };
 function speak(text, rate) {
+  buildAudioMap();
+  var aid = AUDIO_MAP[normAudio(text)];
+  if (aid) { playAudio(aid, rate); return; }
   if (!window.speechSynthesis) { toast("这个浏览器不支持朗读，换 Chrome/Safari"); return; }
   try {
     window.speechSynthesis.cancel();
@@ -2453,6 +2535,7 @@ function renderLearn() {
   h += '<div class="meta"><span class="tag">第 ' + cur.d + ' 天 · ' + cur.tag + '</span>' +
     '<span>' + (queue[qi].isNew ? "新学" : "复习·第" + st.box + "格") + ' · 第 ' + (qi + 1) + '/' + queue.length + ' 张</span></div>';
   h += '<div class="en' + (S.settings.hideEn ? " hide" : "") + '">' + highlightEn(cur.en) + '</div>';
+  if (!S.settings.hideEn && S.settings.gloss !== false) h += glossEn(cur.en);
   h += '<div class="ipa">' + esc(cur.ipa) + '</div>';
   h += '<div class="cn">' + esc(cur.cn) + '</div>';
   h += '<div class="use"><b>用在哪</b><span>' + esc(cur.use) + '</span></div>';
@@ -3067,7 +3150,7 @@ function openItem(id) {
   const it = DATA.filter(function (x) { return x.id === id; })[0]; if (!it) return;
   const s = S.items[id], img = IMG[id];
   let h = '<div class="sheet"><h3>第 ' + it.d + ' 天 · ' + esc(it.tag) + '</h3>' +
-    '<div class="en" style="font-size:19px">' + highlightEn(it.en) + '</div>' +
+    '<div class="en" style="font-size:19px">' + highlightEn(it.en) + '</div>' + glossEn(it.en) +
     '<div class="ipa">' + esc(it.ipa) + '</div>' +
     '<div class="cn">' + esc(it.cn) + '</div>' +
     '<div class="use"><b>用在哪</b><span>' + esc(it.use) + '</span></div>' +
