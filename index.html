@@ -1995,7 +1995,7 @@ function addDays(s, n) {
 }
 function defaultState() {
   return { v: 2, curDay: 1, items: {}, logs: {}, wrong: {},
-           settings: { rate: 1, voice: "", hideEn: false } };
+           settings: { rate: 0.9, voice: "", hideEn: false } };
 }
 
 function migrateV1(st) {
@@ -2273,6 +2273,7 @@ function glossEn(en) {
 
 /* ---------- 音频 ---------- */
 var AUDIO_MAP = null, AUDIO_EL = null;
+var AUDIO_V = '5';
 function normAudio(s) {
   return String(s).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -2288,7 +2289,7 @@ function pickImgEl(el) { pickImg(el.getAttribute("data-id")); }
 function playAudio(id, rate) {
   try {
     if (AUDIO_EL) { AUDIO_EL.pause(); }
-    AUDIO_EL = new Audio('audio/' + id + '.wav');
+    AUDIO_EL = new Audio('audio/' + id + '.wav?a=' + AUDIO_V);
     var base = Number(S.settings.rate) || 1;
     var r = (rate && rate < 0.85) ? base * 0.8 : base;
     AUDIO_EL.playbackRate = Math.max(0.5, Math.min(1.4, r));
