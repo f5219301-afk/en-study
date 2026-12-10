@@ -1995,7 +1995,7 @@ function addDays(s, n) {
 }
 function defaultState() {
   return { v: 2, curDay: 1, items: {}, logs: {}, wrong: {},
-           settings: { rate: 0.85, voice: "", hideEn: false } };
+           settings: { rate: 1, voice: "", hideEn: false } };
 }
 
 function migrateV1(st) {
@@ -2281,7 +2281,9 @@ function playAudio(id, rate) {
   try {
     if (AUDIO_EL) { AUDIO_EL.pause(); }
     AUDIO_EL = new Audio('audio/' + id + '.wav');
-    AUDIO_EL.playbackRate = (rate && rate < 0.85) ? 0.78 : 1;
+    var base = Number(S.settings.rate) || 1;
+    var r = (rate && rate < 0.85) ? base * 0.8 : base;
+    AUDIO_EL.playbackRate = Math.max(0.5, Math.min(1.4, r));
     AUDIO_EL.play().catch(function () { });
   } catch (e) { }
 }
@@ -3254,7 +3256,7 @@ function renderMe() {
 
     '<div class="card"><h2 class="t">设置</h2>' +
     '<div class="switch"><span>朗读语速</span><select style="width:120px" onchange="S.settings.rate=+this.value;save();speak(\'This is our best seller.\')">' +
-    [[0.6, "很慢"], [0.75, "慢"], [0.85, "正常"], [1, "快"]].map(function (r) {
+    [[0.8, "很慢"], [0.9, "慢"], [1, "正常"], [1.1, "稍快"]].map(function (r) {
       return '<option value="' + r[0] + '"' + (S.settings.rate === r[0] ? " selected" : "") + '>' + r[1] + ' ' + r[0] + '</option>';
     }).join("") + '</select></div>' +
     '<div class="switch"><span>默认遮住英文（先听再说）</span><div class="sw ' + (S.settings.hideEn ? "on" : "") + '" onclick="toggleHide()"><i></i></div></div>' +
