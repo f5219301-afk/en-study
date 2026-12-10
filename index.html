@@ -2240,6 +2240,14 @@ function learnedCount(S) {
 
 /* ================= 运行时 ================= */
 var S = loadState();
+/* 旧版语速值（0.6/0.75/0.85）就近归一到新四档，避免下拉与实播不一致 */
+(function () {
+  var ALLOWED = [0.8, 0.9, 1, 1.1];
+  var r0 = Number(S.settings.rate);
+  if (ALLOWED.indexOf(r0) < 0) {
+    S.settings.rate = ALLOWED.reduce(function (a, b) { return Math.abs(b - r0) < Math.abs(a - r0) ? b : a; }, 1);
+  }
+})();
 syncDay(S);
 var view = "today";
 var queue = [], qi = 0;
